@@ -44,6 +44,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.data.repository.PenaltyRepository
 import com.golfrecorder.data.repository.RoundRepository
 import com.golfrecorder.data.repository.ShotRepository
 import com.golfrecorder.domain.model.RoundTrendPoint
@@ -67,6 +68,7 @@ import kotlinx.coroutines.launch
 class RoundTrendViewModel(
     private val roundRepository: RoundRepository,
     private val shotRepository: ShotRepository,
+    private val penaltyRepository: PenaltyRepository,
 ) : ViewModel() {
     private val _points = MutableStateFlow<List<RoundTrendPoint>?>(null)
 
@@ -81,6 +83,7 @@ class RoundTrendViewModel(
                     round,
                     roundRepository.getRoundWithHoleRecords(round.roundId).first()?.holeRecords.orEmpty(),
                     shotRepository.getShotsForRound(round.roundId).first(),
+                    penaltyCount = penaltyRepository.getPenaltiesForRound(round.roundId).first().size,
                 )
             }
         }
@@ -90,10 +93,11 @@ class RoundTrendViewModel(
 class RoundTrendViewModelFactory(
     private val roundRepository: RoundRepository,
     private val shotRepository: ShotRepository,
+    private val penaltyRepository: PenaltyRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T =
-        RoundTrendViewModel(roundRepository, shotRepository) as T
+        RoundTrendViewModel(roundRepository, shotRepository, penaltyRepository) as T
 }
 
 /** 그래프 안의 선 하나 — [label]은 선이 둘 이상일 때 범례에 쓴다. */
@@ -140,12 +144,20 @@ private val trendMetrics = listOf(
         ),
         format = { "${it.roundToInt()}%" },
     ),
+    // 벌타는 홈 카드 타일처럼 기록된 벌타 개수 — 적을수록 위.
+    TrendMetric(
+        "벌타",
+        series = single { it.penaltyCount.toDouble() },
+        format = { "${it.roundToInt()}" },
+        averageFormat = { "%.1f".format(it) },
+        lowerIsBetter = true,
+    ),
 )
 
 private val dateFormat = SimpleDateFormat("M/d", Locale.KOREA)
 
-/** 홈 헤더 "최근 5경기 추이"에서 들어오는 화면 — 끝난 18홀 라운드 최근 5개의 타수·드라이버 거리·홀당 퍼팅·GIR을
- * 꺾은선 그래프 4개로 보여 준다(왼쪽이 오래된 경기, 노란 점이 가장 최근). */
+/** 홈 헤더 "최근 5경기 추이"에서 들어오는 화면 — 끝난 18홀 라운드 최근 5개의 타수·드라이버 거리·홀당 퍼팅·GIR·벌타를
+ * 꺾은선 그래프 5개로 보여 준다(왼쪽이 오래된 경기, 노란 점이 가장 최근). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoundTrendScreen(viewModel: RoundTrendViewModel, onBack: () -> Unit) {
@@ -191,7 +203,7 @@ private fun TrendRoundList(points: List<RoundTrendPoint>) {
         )
         Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            points.forEach { point ->
+            points.asReversed().forEach { point -> // 목록은 최근 경기부터(그래프는 왼쪽이 오래된 경기)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         dateFormat.format(Date(point.playedAt)),

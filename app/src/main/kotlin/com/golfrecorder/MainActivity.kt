@@ -135,7 +135,7 @@ private fun AppRoot(container: AppContainer, mapSlotState: MapSlotState) {
 
             is Screen.RoundTrend -> {
                 val vm = viewModel<RoundTrendViewModel>(
-                    factory = RoundTrendViewModelFactory(container.roundRepository, container.shotRepository),
+                    factory = RoundTrendViewModelFactory(container.roundRepository, container.shotRepository, container.penaltyRepository),
                 )
                 RoundTrendScreen(viewModel = vm, onBack = { pop() })
             }

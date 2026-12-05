@@ -23,6 +23,8 @@ data class RoundTrendPoint(
     val girPercent: Double?,
     /** L-GIR(그린까지 타수만으로 판정, 결과 화면의 "L-GIR") 비율, 0~100 — 퍼팅 기록과 무관해서 홀 기록만 있으면 구한다. */
     val looseGirPercent: Double? = null,
+    /** 기록된 벌타 개수(홈 카드의 "벌타" 타일과 같은 값). */
+    val penaltyCount: Int = 0,
 )
 
 /** 끝난 18홀 라운드([isFinishedFullRound]) 중 최근 [count]개를 오래된 것부터 돌려준다 — 그래프의 왼쪽→오른쪽 순서.
@@ -38,6 +40,7 @@ fun buildRoundTrendPoint(
     round: RoundSummary,
     holeRecords: List<HoleRecordEntity>,
     shots: List<ShotEntity>,
+    penaltyCount: Int = 0,
 ): RoundTrendPoint {
     val holes = holeRecords.size
     val totalPutts = holeRecords.sumOf { it.strokesPutt }
@@ -64,5 +67,6 @@ fun buildRoundTrendPoint(
         puttsPerHole = if (hasPutts) totalPutts.toDouble() / holes else null,
         girPercent = if (hasPutts) strictGirHoles * 100.0 / holes else null,
         looseGirPercent = if (holes > 0) looseGirHoles * 100.0 / holes else null,
+        penaltyCount = penaltyCount,
     )
 }
