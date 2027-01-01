@@ -57,6 +57,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.BuildConfig
 import com.golfrecorder.data.local.entity.CourseYoutubeLinkEntity
 import com.golfrecorder.data.repository.CourseRepository
 import com.golfrecorder.data.repository.CourseYoutubeLinkRepository
@@ -408,6 +409,7 @@ fun CourseEditScreen(
         val isSearching by viewModel.isSearchingYoutube.collectAsStateWithLifecycle()
         AddYoutubeLinkDialog(
             initialQuery = viewModel.name,
+            searchEnabled = BuildConfig.YOUTUBE_API_KEY.isNotEmpty(),
             searchResults = searchResults,
             isSearching = isSearching,
             onSearch = viewModel::searchYoutube,
@@ -687,48 +689,73 @@ fun CourseEditScreen(
     }
 }
 
+/** [searchEnabled]가 false면(유튜브 키가 없는 store 빌드) 앱 안 검색 대신 유튜브에서 찾아 공유하도록 안내한다.
+ * [initialUrl]은 공유로 받은 주소 — 이미 영상을 골랐으므로 찾기 안내도 띄우지 않는다. */
 @Composable
-private fun AddYoutubeLinkDialog(
+internal fun AddYoutubeLinkDialog(
     initialQuery: String,
-    searchResults: List<YoutubeSearchResult>,
-    isSearching: Boolean,
-    onSearch: (String) -> Unit,
+    searchEnabled: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (String, YoutubeCategory, YoutubeSearchResult?) -> Unit,
+    title: String = "유튜브 링크 추가",
+    initialUrl: String = "",
+    searchResults: List<YoutubeSearchResult> = emptyList(),
+    isSearching: Boolean = false,
+    onSearch: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf(initialQuery) }
-    var url by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf(initialUrl) }
     var selectedResult by remember { mutableStateOf<YoutubeSearchResult?>(null) }
     var category by remember { mutableStateOf(YoutubeCategory.ROUND) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("유튜브 링크 추가") },
+        title = { Text(title) },
         text = {
             Column(modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    label = { Text("영상 검색") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (searchEnabled) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        label = { Text("영상 검색") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     YoutubeCategory.entries.forEach { c ->
                         FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c.displayLabel) })
                     }
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(
-                        onClick = {
-                            val augmentedQuery = listOf(searchQuery.trim(), category.displayLabel)
-                                .filter { it.isNotBlank() }
-                                .joinToString(" ")
-                            onSearch(augmentedQuery)
-                        },
-                        enabled = searchQuery.isNotBlank(),
-                    ) { Text("검색") }
+                val augmentedQuery = listOf(searchQuery.trim(), category.displayLabel)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ")
+                if (searchEnabled) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(
+                            onClick = { onSearch(augmentedQuery) },
+                            enabled = searchQuery.isNotBlank(),
+                        ) { Text("검색") }
+                    }
+                } else if (initialUrl.isEmpty()) {
+                    Text(
+                        "유튜브에서 영상을 찾은 뒤 공유 > K-Golf를 누르면 추가할 수 있어요. 주소를 복사해 아래에 붙여 넣어도 돼요.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(
+                            onClick = {
+                                val searchUri = Uri.parse("https://www.youtube.com/results").buildUpon()
+                                    .appendQueryParameter("search_query", augmentedQuery)
+                                    .build()
+                                // 열 수 있는 앱이 하나도 없는 기기에서도 죽지 않게 한다.
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, searchUri)) }
+                            },
+                        ) { Text("유튜브에서 찾기") }
+                    }
                 }
                 if (isSearching) {
                     Text("검색 중...", style = MaterialTheme.typography.bodySmall)

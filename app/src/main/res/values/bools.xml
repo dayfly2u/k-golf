@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 라운드 화면에서 백그라운드 위치("항상 허용")를 물을지 — store 빌드는 false로 덮어쓴다. -->
+    <bool name="request_background_location">true</bool>
+</resources>

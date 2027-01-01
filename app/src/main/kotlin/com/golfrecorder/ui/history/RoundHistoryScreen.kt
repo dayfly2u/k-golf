@@ -246,10 +246,11 @@ fun RoundHistoryScreen(
     ) { padding ->
         if (rounds.isEmpty()) {
             Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-                Text(
-                    "아직 기록된 라운드가 없습니다. 아래 버튼을 눌러 시작하세요.",
-                    color = GolfTokens.TextPrimary,
-                )
+                Text("아직 기록된 라운드가 없어요.", color = GolfTokens.TextPrimary, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text("1. 오른쪽 위 \"코스 관리\"에서 골프장을 추가하세요.", color = GolfTokens.TextPrimary)
+                Spacer(Modifier.height(4.dp))
+                Text("2. \"새 라운딩 시작!\"을 눌러 코스를 고르세요.", color = GolfTokens.TextPrimary)
                 Spacer(Modifier.height(16.dp))
                 PrimaryCtaButton(
                     text = "새 라운딩 시작!",

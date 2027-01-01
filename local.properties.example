@@ -1,0 +1,20 @@
+# 이 파일을 local.properties로 복사해 값을 채운다. local.properties는 커밋하지 않는다(.gitignore).
+sdk.dir=/path/to/Android/Sdk
+
+# 내 폰용(mine, com.golfrecorder) 키
+kakao.native.app.key=your-kakao-native-app-key
+google.maps.api.key=your-google-maps-api-key
+youtube.api.key=your-youtube-data-api-key
+
+# Google Play용(store, com.dayfly2u.kgolf) 지도 키
+# 카카오: 무료 쿼터가 첫 카카오 앱에만 붙으므로 새 앱을 만들지 말고, 같은 앱 안에 네이티브 앱 키를 하나 더 만든다.
+# 둘 다 콘솔에서 패키지명 + 서명(디버그, 업로드 키, Play 앱 서명 키)으로 제한한다.
+store.kakao.native.app.key=your-store-kakao-native-app-key
+store.google.maps.api.key=your-store-google-maps-api-key
+
+# Google Play용(store) 업로드 키 — store release(AAB)를 만들 때만 필요하다. 폰과 워치가 같은 키를 쓴다.
+# 키 파일은 저장소 밖에 두고, 경로는 윈도우에서도 역슬래시 대신 /로 적는다.
+store.upload.keystore.file=C:/path/to/kgolf-upload.jks
+store.upload.keystore.password=your-keystore-password
+store.upload.key.alias=your-key-alias
+store.upload.key.password=your-key-password

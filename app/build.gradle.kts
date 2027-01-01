@@ -12,9 +12,41 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// store 빌드의 지도 키. mine 키로 대신하지 않는다 — 콘솔에서 패키지명+서명으로 제한한 키라 섞이면 지도가 안 뜨거나
+// 내 폰용 키가 배포된다. 카카오 SDK는 빈 키면 앱을 시작할 때 바로 죽으므로, 키가 없으면 debug는 임시 값으로 지도만
+// 안 나오게 하고 release는 빌드를 막는다.
+fun storeKey(name: String): String {
+    val value = localProperties.getProperty(name, "").trim()
+    if (value.isNotEmpty()) return value
+    val tasks = gradle.startParameter.taskNames
+    if (tasks.any { it.contains("release", ignoreCase = true) && !it.contains("mine", ignoreCase = true) }) {
+        throw GradleException("local.properties에 $name 값이 없어 store release를 만들 수 없습니다.")
+    }
+    if (tasks.any { it.contains("store", ignoreCase = true) }) {
+        logger.warn("경고: local.properties에 $name 값이 없어 store 빌드에서 지도가 나오지 않습니다.")
+    }
+    return "KEY_NOT_SET"
+}
+
+// store release 서명 — 키 파일 위치와 비밀번호는 local.properties에만 둔다. 폰(:app)과 워치(:wear)는 반드시 같은
+// 키로 서명해야 서로 데이터가 오간다(두 모듈이 같은 값을 읽는다). 값이 없으면 store release만 막고 나머지는 그대로다.
+val uploadSigning = listOf("store.upload.keystore.file", "store.upload.keystore.password", "store.upload.key.alias", "store.upload.key.password")
+    .associateWith { localProperties.getProperty(it, "").trim() }
+val hasUploadSigning = uploadSigning.values.all { it.isNotEmpty() }
+if (!hasUploadSigning &&
+    gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) && !it.contains("mine", ignoreCase = true) }
+) {
+    val missing = uploadSigning.filterValues { it.isEmpty() }.keys.joinToString()
+    throw GradleException("local.properties에 $missing 값이 없어 store release를 서명할 수 없습니다.")
+}
+
 // 폰/워치 공용 버전 — 값은 루트 gradle.properties 한 곳에서만 올린다.
 val appVersionName: String by project
 val appVersionCode: String by project
+
+// Google Play용 store 빌드만 따로 쓰는 버전(루트 gradle.properties).
+val storeVersionName: String by project
+val storePhoneVersionCode: String by project
 
 android {
     namespace = "com.golfrecorder"
@@ -39,6 +71,41 @@ android {
         )
         manifestPlaceholders["googleMapsApiKey"] =
             localProperties.getProperty("google.maps.api.key", "")
+    }
+
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("upload") {
+                storeFile = rootProject.file(uploadSigning.getValue("store.upload.keystore.file"))
+                storePassword = uploadSigning.getValue("store.upload.keystore.password")
+                keyAlias = uploadSigning.getValue("store.upload.key.alias")
+                keyPassword = uploadSigning.getValue("store.upload.key.password")
+            }
+        }
+    }
+
+    // mine: 내 폰용. applicationId가 바뀌면 다른 앱으로 설치돼 쌓인 라운딩 기록을 못 보므로 com.golfrecorder를
+    //       절대 바꾸지 않는다.
+    // store: Google Play용. 한 번 올리면 applicationId를 바꿀 수 없다. 워치(:wear)의 store와 항상 같아야 한다.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("mine") {
+            dimension = "dist"
+            isDefault = true
+        }
+        create("store") {
+            dimension = "dist"
+            applicationId = "com.dayfly2u.kgolf"
+            versionCode = storePhoneVersionCode.toInt()
+            versionName = storeVersionName
+            // release에만 쓰인다 — debug 빌드는 지금처럼 디버그 키로 서명한다.
+            signingConfig = signingConfigs.findByName("upload")
+            buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"${storeKey("store.kakao.native.app.key")}\"")
+            // search.list 하루 할당량을 모든 사용자가 나눠 쓰게 되므로 store에는 유튜브 키를 넣지 않는다 — 키가 비어
+            // 있으면 앱 안 검색이 숨고, 대신 유튜브 앱의 공유(ShareLinkActivity)로 영상을 받는다.
+            buildConfigField("String", "YOUTUBE_API_KEY", "\"\"")
+            manifestPlaceholders["googleMapsApiKey"] = storeKey("store.google.maps.api.key")
+        }
     }
 
     buildTypes {

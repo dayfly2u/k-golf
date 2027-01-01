@@ -66,7 +66,7 @@ Home(라운드 기록 목록)
 - **`Shot` 테이블** (`data/local/entity/ShotEntity.kt`): 키는 `(roundId, holeNumber, phase, shotIndex)`. `holeRecordId`가 아니라 `roundId`+`holeNumber`를 쓰는 이유는 `HoleRecordEntity` 행이 홀을 벗어날 때만 저장되는데, 실시간 GPS 캡처는 홀에 들어온 직후부터 필요해서 처음부터 안정적인 키가 필요했기 때문.
 - **그린 좌표** (`HoleEntity.greenLat/greenLng`): 코스당 한 번만 지정하면 이후 라운드에서 재사용. `RoundPlayScreen`에서 그린 좌표가 없는 홀에 들어가면 지도가 자동으로 "탭해서 그린 위치 지정" 모드가 됨.
 - **스트로크 스테퍼 ↔ GPS 연동** (`ui/round/RoundPlayScreen.kt`): 새 UI를 만들지 않고 기존 `StrokeStepper` +/- 에 그대로 연결. "+"를 누르면 카운터가 즉시 올라가고 백그라운드에서 위치를 잡아 그 인덱스의 Shot을 저장, "−"는 해당 인덱스의 Shot을 삭제. `Composable` 안의 `Mutex`로 두 작업을 직렬화해서 빠르게 연속으로 +/-를 누를 때 GPS 응답이 늦게 와서 방금 지운 샷이 유령처럼 다시 생기는 경합을 막음.
-- **오프라인/권한 폴백**: 위치 권한 없으면 "위치 권한이 필요합니다", 온라인이면 카카오맵 위성뷰(마커+이동경로), 오프라인이면 그린 좌표가 있을 때 하버사인 거리(`util/GeoUtil.kt`)만 텍스트로, 없으면 "그린 위치 미설정" 안내.
+- **오프라인/권한 폴백**: 위치 권한 없으면 안내와 "권한 허용하기" 버튼, 온라인이면 카카오맵 위성뷰(마커+이동경로), 오프라인이면 그린 좌표가 있을 때 하버사인 거리(`util/GeoUtil.kt`)만 텍스트로, 없으면 "그린 위치 미설정" 안내.
 - **DB 마이그레이션은 파괴적으로 처리** (`fallbackToDestructiveMigration()`, version 1→2). 아직 출시 전 개인 테스트 단계라 별도 Migration 코드는 작성하지 않음 — 이 변경으로 기존 테스트 데이터(TestCC 라운드)는 재설치 시 초기화됨.
 - **카카오 키**: `local.properties`의 `kakao.native.app.key`를 `app/build.gradle.kts`에서 읽어 `BuildConfig.KAKAO_NATIVE_APP_KEY`로 노출, `GolfRecorderApp.onCreate()`에서 `KakaoMapSdk.init()` 호출.
 - **구글 키**: 같은 방식으로 `local.properties`의 `google.maps.api.key`를 `app/build.gradle.kts`가 읽어 매니페스트 플레이스홀더(`googleMapsApiKey`)로 노출. Google Cloud Console에서 키를 발급받는 전체 절차는 여기 문서 대신 `docs/superpowers/specs/2026-09-14-google-maps-support-design.md`를 참고.
@@ -133,7 +133,12 @@ app/src/test/kotlin/com/golfrecorder/domain/model/HoleResultTest.kt
 
 ## 빌드/실행
 ```
-./gradlew.bat testDebugUnitTest   # 유닛 테스트
-./gradlew.bat assembleDebug       # 디버그 APK 빌드 (app/build/outputs/apk/debug/app-debug.apk)
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+# mine = 내 폰용(com.golfrecorder), store = Google Play용(com.dayfly2u.kgolf)
+./gradlew.bat testMineDebugUnitTest    # 유닛 테스트
+./gradlew.bat :app:assembleMineDebug   # 내 폰용 디버그 APK (app/build/outputs/apk/mine/debug/app-mine-debug.apk)
+adb -s <기기 시리얼> install -r app/build/outputs/apk/mine/debug/app-mine-debug.apk
+
+# Play에 올릴 파일 — local.properties에 store 키와 업로드 키가 있어야 한다(local.properties.example 참고)
+./gradlew.bat :app:bundleStoreRelease :wear:bundleStoreRelease
+# app/build/outputs/bundle/storeRelease/app-store-release.aab, wear/build/outputs/bundle/storeRelease/wear-store-release.aab
 ```

@@ -9,11 +9,16 @@ import com.golfrecorder.domain.model.YoutubeCategory
 import com.golfrecorder.domain.model.YoutubeSearchResult
 import kotlinx.coroutines.flow.Flow
 
-private val YOUTUBE_URL_REGEX = Regex(
-    "^https?://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)[\\w-]+",
-)
+private const val YOUTUBE_URL_PATTERN =
+    "https?://(www\\.|m\\.)?(youtube\\.com/(watch\\?v=|shorts/|live/)|youtu\\.be/)[\\w-]+"
+
+private val YOUTUBE_URL_REGEX = Regex("^$YOUTUBE_URL_PATTERN")
+private val SHARED_YOUTUBE_URL_REGEX = Regex("$YOUTUBE_URL_PATTERN\\S*")
 
 fun isValidYoutubeUrl(url: String): Boolean = YOUTUBE_URL_REGEX.containsMatchIn(url.trim())
+
+/** 다른 앱이 공유한 글에서 첫 유튜브 영상 주소만 꺼낸다 — 제목이 앞뒤에 같이 붙어 올 수 있다. 없으면 null. */
+fun extractYoutubeUrl(sharedText: String?): String? = sharedText?.let { SHARED_YOUTUBE_URL_REGEX.find(it)?.value }
 
 class CourseYoutubeLinkRepository(
     private val courseYoutubeLinkDao: CourseYoutubeLinkDao,

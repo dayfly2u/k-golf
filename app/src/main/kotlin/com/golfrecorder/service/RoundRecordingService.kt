@@ -192,10 +192,8 @@ class RoundRecordingService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        // 서비스가 처음 뜰 때는 아직 위치 권한이 없을 수 있다(RoundPlayScreen이 권한
-        // 허용을 기다리지 않고 서비스를 먼저 시작한다). ACTION_REFRESH는 폰에서 타수/홀이
-        // 바뀔 때마다 오므로 여기서 매번 재시도해두면 권한이 늦게 허용돼도 구독이 살아난다.
-        // 이미 구독 중이면 start()가 즉시 리턴하므로 반복 호출해도 안전하다.
+        // ACTION_REFRESH는 폰에서 타수/홀이 바뀔 때마다 오므로, 위치 구독이 실패했더라도 여기서 매번
+        // 재시도해두면 다시 살아난다. 이미 구독 중이면 start()가 즉시 리턴하므로 반복 호출해도 안전하다.
         LocationTracker.start(applicationContext)
         if (intent?.action == ACTION_REFRESH) {
             serviceScope.launch { pushState() }
@@ -435,7 +433,13 @@ class RoundRecordingService : Service() {
         private const val EXTRA_COURSE_ID = "extra_course_id"
         private const val ACTION_REFRESH = "com.golfrecorder.service.ACTION_REFRESH"
 
+        /** 위치 권한이 없으면 시작하지 않는다 — Android 14+는 권한 없이 위치 타입 포그라운드 서비스를 띄우면
+         * startForeground()에서 SecurityException으로 앱이 죽는다. 권한을 받은 뒤 다시 부르면 된다. */
         fun start(context: Context, roundId: Long, courseId: Long) {
+            if (!LocationCapture.hasPermission(context)) {
+                Log.w(TAG, "start skipped: no location permission")
+                return
+            }
             val intent = Intent(context, RoundRecordingService::class.java)
                 .putExtra(EXTRA_ROUND_ID, roundId)
                 .putExtra(EXTRA_COURSE_ID, courseId)

@@ -1,10 +1,15 @@
 package com.golfrecorder.ui.round
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -20,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -32,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,11 +61,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.data.local.entity.HoleEntity
 import com.golfrecorder.data.local.entity.PenaltyEntity
 import com.golfrecorder.data.local.entity.ShotEntity
@@ -370,8 +380,6 @@ fun RoundPlayScreen(
             // 골프는 한 번에 한 라운드만 플레이하므로, 리뷰 화면을 여는 시점엔
             // 실제로 진행 중인 라운드가 없다고 보고 안전하게 서비스를 끈다.
             RoundRecordingService.stop(context)
-        } else {
-            RoundRecordingService.start(context, viewModel.roundId, viewModel.courseId)
         }
     }
 
@@ -395,13 +403,61 @@ fun RoundPlayScreen(
     val showDriverExclude = par == 4 || par == 5
 
     var hasLocationPermission by remember { mutableStateOf(LocationCapture.hasPermission(context)) }
+    // Android 12+에서는 정확한 위치만 따로 요청하면 무시될 수 있어 대략적 위치와 같이 요청한다. 샷 위치에는
+    // 정확한 위치가 필요하므로 "대략적"만 허용하면 권한이 없는 것으로 본다.
+    // "권한 허용하기"로 물었는데 시스템이 더는 창을 띄우지 않으면(여러 번 거부한 뒤) 결과만 바로 돌아온다 — 그때는
+    // 앱 설정 화면을 연다.
+    val activity = LocalActivity.current
+    fun shouldShowRationale() = activity != null &&
+        ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
+    var openSettingsIfBlocked by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted -> hasLocationPermission = granted }
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        hasLocationPermission = LocationCapture.hasPermission(context)
+        if (!hasLocationPermission && openSettingsIfBlocked && !shouldShowRationale()) openAppSettings(context)
+        openSettingsIfBlocked = false
+    }
+    fun requestLocationPermission() {
+        permissionLauncher.launch(
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+        )
+    }
+    // 앱 설정 화면에서 권한을 켜고 돌아온 경우.
+    LifecycleResumeEffect(Unit) {
+        hasLocationPermission = LocationCapture.hasPermission(context)
+        onPauseOrDispose { }
+    }
 
-    LaunchedEffect(Unit) {
-        if (!hasLocationPermission) {
-            permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+    // 위치는 라이브 플레이에만 필요하다 — 끝난 라운드 리뷰는 저장된 샷 위치만 그리므로 권한을 묻지 않는다.
+    val needsLocationPermission = !viewModel.isReview && !hasLocationPermission
+    var showLocationNotice by remember { mutableStateOf(needsLocationPermission) }
+    if (showLocationNotice) {
+        AlertDialog(
+            onDismissRequest = { showLocationNotice = false },
+            title = { Text("위치 권한 안내") },
+            text = {
+                Text(
+                    "샷 위치와 그린까지 거리를 재려고 위치를 사용해요. " +
+                        "라운딩을 기록하는 동안에는 화면이 꺼져도 계속 사용해요.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLocationNotice = false
+                        requestLocationPermission()
+                    },
+                ) { Text("확인") }
+            },
+        )
+    }
+
+    // 기록 서비스는 위치 권한을 받은 뒤에만 시작한다 — Android 14+는 권한 없이 위치 타입 포그라운드 서비스를
+    // 띄우면 SecurityException으로 앱이 죽는다(처음 설치한 사람이 첫 라운드를 열 때가 그 경우다).
+    LaunchedEffect(hasLocationPermission) {
+        if (!viewModel.isReview && hasLocationPermission) {
+            RoundRecordingService.start(context, viewModel.roundId, viewModel.courseId)
         }
     }
 
@@ -411,8 +467,10 @@ fun RoundPlayScreen(
 
     // 백그라운드 위치 권한은 반드시 포그라운드(FINE) 권한이 이미 허용된 뒤에 별도로
     // 요청해야 한다 — 한 번에 같이 요청하면 API 30+에서 조용히 거부된다.
+    // store 빌드는 이 권한을 선언하지 않으므로 묻지 않는다(bools.xml).
     LaunchedEffect(hasLocationPermission) {
         if (hasLocationPermission &&
+            context.resources.getBoolean(R.bool.request_background_location) &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -700,11 +758,22 @@ fun RoundPlayScreen(
                     .background(GolfTokens.FieldGreenDark, RoundedCornerShape(22.dp)),
             ) {
                 when {
-                    !hasLocationPermission -> Text(
-                        "위치 권한이 필요합니다.",
-                        color = GolfTokens.CardBackground,
-                        modifier = Modifier.padding(16.dp),
-                    )
+                    needsLocationPermission -> Column(modifier = Modifier.padding(16.dp)) {
+                        Text("타수를 기록하려면 정확한 위치 권한이 필요해요.", color = GolfTokens.CardBackground)
+                        Spacer(Modifier.height(12.dp))
+                        Button(
+                            onClick = {
+                                openSettingsIfBlocked = !shouldShowRationale()
+                                requestLocationPermission()
+                            },
+                            modifier = Modifier.heightIn(min = GolfTokens.MinTouchTarget),
+                            shape = RoundedCornerShape(GolfTokens.ButtonCorner),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = GolfTokens.Accent,
+                                contentColor = GolfTokens.TextPrimary,
+                            ),
+                        ) { Text("권한 허용하기") }
+                    }
                     online && provider != null -> CourseMapSlot(
                         state = mapSlotState,
                         cameraKey = "round-${viewModel.roundId}-hole-${viewModel.currentHoleNumber}",
@@ -938,4 +1007,10 @@ private fun DriverExcludeRow(
             ),
         )
     }
+}
+
+private fun openAppSettings(context: Context) {
+    context.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+    )
 }

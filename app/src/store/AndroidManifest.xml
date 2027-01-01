@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 스토어용은 "앱 사용 중" 위치만 쓴다. 라운드 화면에서 시작한 위치 포그라운드 서비스(RoundRecordingService)는
+         이 권한 없이도 화면이 꺼진 동안 위치를 받는다. 백그라운드 위치는 Play 신고서와 시연 영상이 따로 필요하다.
+         권한을 묻는 코드는 request_background_location(bools.xml)으로 같이 끈다. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_BACKGROUND_LOCATION"
+        tools:node="remove" />
+
+    <application>
+        <!-- 유튜브 앱의 "공유"로 코스 영상을 받는 화면(mine은 앱 안 검색을 쓰므로 store에만 둔다). 지도가 있는
+             MainActivity와 따로 떠서, 라운드 중에 공유해도 진행 중인 화면을 건드리지 않는다. -->
+        <activity
+            android:name="com.golfrecorder.ShareLinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

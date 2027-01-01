@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- 라운드는 폰에서만 시작할 수 있어 워치 혼자서는 쓸 수 없다 — Play에 폰 앱이 필요한 워치 앱이라고 알린다. -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="false"
+            tools:replace="android:value" />
+    </application>
+</manifest>
