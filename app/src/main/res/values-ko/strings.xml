@@ -104,7 +104,7 @@
     <string name="to_green_center">그린 중앙까지</string>
     <string name="recenter">위치 조정</string>
     <string name="location_notice_title">위치 권한 안내</string>
-    <string name="location_notice_text">샷 위치와 그린까지 거리를 재려고 위치를 사용해요. 라운딩을 기록하는 동안에는 화면이 꺼져도 계속 사용해요.</string>
+    <string name="location_notice_text">샷 위치와 샷 사이 거리를 기록하려고 위치를 사용해요. 라운딩을 기록하는 동안에는 화면이 꺼져도 계속 사용해요.</string>
     <string name="location_needed">타수를 기록하려면 정확한 위치 권한이 필요해요.</string>
     <string name="allow_location">권한 허용하기</string>
     <string name="stroke_no_location">위치를 가져오지 못해 타수가 기록되지 않았습니다</string>

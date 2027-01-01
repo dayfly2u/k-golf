@@ -111,7 +111,7 @@
     <string name="to_green_center">To green center</string>
     <string name="recenter">Recenter</string>
     <string name="location_notice_title">Location access</string>
-    <string name="location_notice_text">K-Golf uses your location to record where you hit each shot and to measure the distance to the green. While you record a round, it keeps using your location even when the screen is off.</string>
+    <string name="location_notice_text">K-Golf uses your location to record where you hit each shot and the distance between shots. While you record a round, it keeps using your location even when the screen is off.</string>
     <string name="location_needed">K-Golf needs your precise location to record strokes.</string>
     <string name="allow_location">Allow location</string>
     <string name="stroke_no_location">Couldn\'t get your location, so the stroke wasn\'t recorded</string>
