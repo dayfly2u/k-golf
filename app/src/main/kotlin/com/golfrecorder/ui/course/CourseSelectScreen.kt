@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -40,6 +41,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.data.local.entity.CourseEntity
 import com.golfrecorder.data.repository.CourseRepository
 import com.golfrecorder.data.repository.RoundRepository
@@ -116,7 +118,8 @@ fun CourseSelectScreen(
     var useGoogleMap by remember {
         mutableStateOf(
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getBoolean(KEY_LAST_USE_GOOGLE_MAP, false)
+                // 카카오맵은 한국만 자세히 나와서, 한국어가 아닌 폰은 구글맵을 처음 값으로 둔다.
+                .getBoolean(KEY_LAST_USE_GOOGLE_MAP, context.resources.getBoolean(R.bool.use_google_map_by_default))
         )
     }
     fun setUseGoogleMap(value: Boolean) {
@@ -140,8 +143,8 @@ fun CourseSelectScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("설정 & 코스선택") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("< 뒤로") } },
+                title = { Text(stringResource(R.string.setup_title)) },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back_text)) } },
             )
         },
     ) { padding ->
@@ -151,10 +154,10 @@ fun CourseSelectScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("와치 GPS 켜기", fontWeight = FontWeight.Bold)
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.use_watch_gps), fontWeight = FontWeight.Bold)
                     Text(
-                        " (꺼져있으면 핸드폰 GPS 사용)",
+                        stringResource(R.string.use_watch_gps_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
                     )
@@ -166,10 +169,10 @@ fun CourseSelectScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("해외 코스 (구글맵 사용)", fontWeight = FontWeight.Bold)
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.use_google_map), fontWeight = FontWeight.Bold)
                     Text(
-                        " (꺼져있으면 카카오맵 사용)",
+                        stringResource(R.string.use_google_map_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
                     )
@@ -177,7 +180,7 @@ fun CourseSelectScreen(
                 Switch(checked = useGoogleMap, onCheckedChange = { setUseGoogleMap(it) })
             }
             Text(
-                "라운딩할 코스를 터치하시면 라운딩이 시작됩니다.",
+                stringResource(R.string.tap_course_to_start),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -185,7 +188,7 @@ fun CourseSelectScreen(
             HorizontalDivider()
             if (courses.isEmpty()) {
                 Text(
-                    "등록된 코스가 없습니다. \"코스 관리\"에서 코스를 추가해주세요.",
+                    stringResource(R.string.select_no_courses),
                     modifier = Modifier.padding(16.dp),
                 )
                 return@Scaffold

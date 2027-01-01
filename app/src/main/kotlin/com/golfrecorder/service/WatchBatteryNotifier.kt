@@ -10,10 +10,10 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.golfrecorder.MainActivity
+import com.golfrecorder.R
 import com.golfrecorder.domain.model.WatchBatteryNoticeAction
 import com.golfrecorder.domain.model.watchBatteryNoticeAction
 import com.golfrecorder.domain.model.watchBatteryNoticeBody
-import com.golfrecorder.domain.model.watchBatteryNoticeTitle
 import com.golfrecorder.wearsync.WearSync
 
 /**
@@ -44,7 +44,7 @@ object WatchBatteryNotifier {
             return
         }
         ensureChannel(context)
-        val body = watchBatteryNoticeBody(warning)
+        val body = context.getString(watchBatteryNoticeBody(warning))
         val openAppIntent = PendingIntent.getActivity(
             context,
             0,
@@ -53,7 +53,7 @@ object WatchBatteryNotifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle(watchBatteryNoticeTitle(level))
+            .setContentTitle(context.getString(R.string.watch_battery_title, level))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -73,8 +73,8 @@ object WatchBatteryNotifier {
     }
 
     private fun ensureChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL_ID, "와치 배터리 경고", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "워치 배터리가 10% 미만, 5% 미만으로 떨어질 때 알려줍니다"
+        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.channel_watch_battery), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = context.getString(R.string.channel_watch_battery_text)
             enableVibration(true)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)

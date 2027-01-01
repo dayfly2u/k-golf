@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 공통 -->
+    <string name="resource_locale">ko</string>
+    <string name="back">뒤로</string>
+    <string name="save">저장</string>
+    <string name="delete">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="ok">확인</string>
+    <string name="add">추가</string>
+    <string name="deleted_suffix">\u0020(삭제됨)</string>
+    <string name="more_below">▼ 더 있음</string>
+    <string name="price_format">%1$s원</string>
+    <string name="round_period_date_pattern">MM.dd (E) HH:mm</string>
+    <string name="round_period_ongoing">%1$s~</string>
+    <string name="round_period">%1$s~%2$s (%3$d시간 %4$d분)</string>
+
+    <!-- 골프 용어 -->
+    <string name="score_birdie_or_better">버디 이하</string>
+    <string name="score_under_par">버디 이하</string>
+    <string name="par">파</string>
+    <string name="score_bogey">보기</string>
+    <string name="score_double">더블</string>
+    <string name="score_triple_plus">트리플+</string>
+    <string name="par_value">파 %1$d</string>
+    <string name="to_green">그린까지</string>
+    <string name="to_green_hint">티샷부터 그린 도착</string>
+    <string name="short_game">숏어프로치</string>
+    <string name="short_game_hint">어프로치 · 칩샷</string>
+    <string name="putts">퍼팅</string>
+    <string name="putts_hint">그린 위</string>
+    <string name="penalties">벌타</string>
+    <string name="penalty_label">벌타</string>
+    <string name="hazard_count">해저드 %1$d</string>
+    <string name="hazard_plus_one">해저드 +1</string>
+    <string name="putts_per_hole_short">홀당 퍼팅</string>
+    <string name="putts_per_hole">홀당 퍼팅</string>
+    <string name="avg_drive">드라이버 평균</string>
+    <string name="longest_drive">드라이버 최장</string>
+    <string name="watch_gps">와치 GPS</string>
+    <string name="phone_gps">핸드폰 GPS</string>
+    <string name="google_map">구글맵</string>
+    <string name="kakao_map">카카오맵</string>
+
+    <!-- 홈 -->
+    <string name="courses_title">코스 관리</string>
+    <string name="filter_all">전체</string>
+    <plurals name="round_count">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <string name="year_avg_suffix">\u0020· 평균 %1$s</string>
+    <string name="avg_score">평균 스코어</string>
+    <string name="best_score">베스트스코어</string>
+    <string name="handicap_estimated">핸디캡(추정)</string>
+    <string name="trend_button">최근 %1$d경기 추이 ›</string>
+    <string name="sort_latest">최신순</string>
+    <string name="sort_score">점수순</string>
+    <string name="sort_course">코스순</string>
+    <string name="home_driver">드라이버</string>
+    <string name="add_review">리뷰 남기기</string>
+    <string name="see_full_results">상세 결과 보기 ›</string>
+    <string name="start_round">새 라운딩 시작!</string>
+    <string name="all_rounds">총 라운드</string>
+    <string name="year_rounds">%1$d년 라운드</string>
+    <string name="home_empty">아직 기록된 라운드가 없어요.</string>
+    <string name="home_empty_step1">1. 오른쪽 위 \"코스 관리\"에서 골프장을 추가하세요.</string>
+    <string name="home_empty_step2">2. \"새 라운딩 시작!\"을 눌러 코스를 고르세요.</string>
+
+    <!-- 앱 언어 -->
+    <string name="language">언어</string>
+    <string name="app_language">앱 언어</string>
+    <string name="language_system">폰 언어 따르기</string>
+    <string name="language_needs_android13">Android 13 이상에서 고를 수 있어요. 지금은 폰 언어를 따라요.</string>
+
+    <!-- 백업과 복원 -->
+    <string name="backup">백업</string>
+    <string name="restore">복원</string>
+    <string name="backup_done">백업 완료</string>
+    <string name="backup_failed">백업 실패: %1$s</string>
+    <string name="restore_failed">복원 실패: %1$s</string>
+    <string name="restore_confirm_title">백업을 복원할까요?</string>
+    <string name="restore_confirm_text">복원하면 지금 기기에 저장된 모든 코스·라운드 기록이 이 백업 파일 내용으로 대체됩니다. 되돌릴 수 없습니다.</string>
+    <string name="backup_error_open">백업 파일을 열 수 없습니다.</string>
+    <string name="restore_error_open">복원할 파일을 열 수 없습니다.</string>
+    <string name="restore_error_not_backup">올바른 백업 파일이 아닙니다.</string>
+    <string name="restore_error_damaged">백업 파일이 손상되어 있습니다.</string>
+    <string name="restore_error_other_app">이 앱의 백업 파일이 아닙니다.</string>
+    <string name="restore_error_newer">더 새 버전의 앱에서 만든 백업입니다. 앱을 업데이트한 뒤 복원해 주세요.</string>
+
+    <!-- 최근 경기 추이 -->
+    <string name="trend_title">최근 %1$d경기 추이</string>
+    <string name="strokes">타수</string>
+    <string name="driving_distance">드라이버 거리</string>
+    <string name="trend_empty">끝난 18홀 라운드가 아직 없어요.</string>
+    <plurals name="trend_caption">
+        <item quantity="other">끝난 18홀 라운드 %1$d경기 · 왼쪽이 오래된 경기, 노란 점이 가장 최근 · 위로 갈수록 잘한 기록</item>
+    </plurals>
+    <string name="trend_avg">평균 %1$s</string>
+    <string name="trend_legend_avg_suffix">\u0020평균 %1$s</string>
+    <string name="trend_no_data">기록이 없어요</string>
+
+    <!-- 라운드 진행 -->
+    <string name="to_green_center">그린 중앙까지</string>
+    <string name="recenter">위치 조정</string>
+    <string name="location_notice_title">위치 권한 안내</string>
+    <string name="location_notice_text">샷 위치와 그린까지 거리를 재려고 위치를 사용해요. 라운딩을 기록하는 동안에는 화면이 꺼져도 계속 사용해요.</string>
+    <string name="location_needed">타수를 기록하려면 정확한 위치 권한이 필요해요.</string>
+    <string name="allow_location">권한 허용하기</string>
+    <string name="stroke_no_location">위치를 가져오지 못해 타수가 기록되지 않았습니다</string>
+    <string name="penalty_no_location">위치를 가져오지 못해 벌타가 기록되지 않았습니다</string>
+    <string name="this_hole">이 홀</string>
+    <string name="current_score">현재 스코어</string>
+    <string name="hole_number">%1$d번 홀</string>
+    <string name="previous_hole">이전 홀</string>
+    <string name="next_hole">다음 홀</string>
+    <string name="this_hole_summary">이 홀 %1$d타 · %2$s</string>
+    <string name="finish">완료</string>
+    <string name="finish_confirm_title">라운드를 완료할까요?</string>
+    <string name="finish_confirm_text">완료하면 홀 정보를 더 이상 수정할 수 없습니다.</string>
+    <string name="offline">오프라인 상태입니다.</string>
+    <string name="ob_undo">OB %1$d · 탭해서 취소</string>
+    <string name="hazard_undo">해저드 %1$d · 탭해서 취소</string>
+    <string name="driver_exclude">드라이버 통계에서 제외</string>
+    <string name="driver_exclude_hint">티샷 위치를 못 찍은 홀이면 켜세요</string>
+
+    <!-- 라운드 결과 -->
+    <string name="round_results">라운드 결과</string>
+    <string name="go_home">홈으로</string>
+    <string name="round_delete_title">라운드를 삭제할까요?</string>
+    <string name="round_delete_text">삭제하면 되돌릴 수 없습니다.</string>
+    <string name="recent_rank">최근 %1$d회 중 %2$d위</string>
+    <string name="total_putts">총 %1$d</string>
+    <string name="penalty_breakdown">OB %1$d · 해저드 %2$d</string>
+    <string name="hole_results">홀 결과 비율</string>
+    <plurals name="hole_results_basis">
+        <item quantity="other">%1$d홀 기준</item>
+    </plurals>
+    <string name="scorecard">스코어카드</string>
+    <string name="scorecard_total">합</string>
+    <string name="scorecard_strokes">타수</string>
+    <string name="scorecard_note">* 각 홀을 누르면 홀 상세정보와 각 샷의 거리가 나옵니다</string>
+    <string name="write_review">리뷰 쓰기</string>
+    <string name="round_review">라운딩 리뷰</string>
+    <string name="round_review_optional">라운딩 리뷰 (선택 입력)</string>
+    <string name="round_review_empty">작성된 리뷰가 없습니다. 아래 \"리뷰 쓰기\"에서 남길 수 있어요.</string>
+    <string name="round_cost">라운딩 가격</string>
+    <string name="round_cost_input">라운딩 가격 (원)</string>
+    <string name="companions">동반자</string>
+
+    <!-- 코스 -->
+    <string name="course_add">코스 추가</string>
+    <string name="course_edit">코스 수정</string>
+    <string name="course_add_new">새 코스 추가</string>
+    <plurals name="course_count">
+        <item quantity="other">%1$d개 코스</item>
+    </plurals>
+    <string name="course_list_empty">등록된 코스가 없습니다. 아래 버튼을 눌러 추가하세요.</string>
+    <string name="course_sort">코스 정렬</string>
+    <string name="course_sort_manual">내 순서</string>
+    <string name="course_sort_rating">별점순</string>
+    <string name="course_hint_manual">코스를 누르면 상세 리뷰가 펼쳐져요. ≡를 잡고 끌어 순서를 바꿀 수 있어요.</string>
+    <string name="course_hint_rating">별점이 높은 코스부터 보여요. 별점이 같으면 내 순서대로예요. 순서를 직접 바꾸려면 \'내 순서\'를 눌러요.</string>
+    <string name="drag_to_reorder">끌어서 순서 변경</string>
+    <string name="course_no_detail">입력된 리뷰 상세 정보가 없습니다. 수정 아이콘에서 추가할 수 있습니다.</string>
+    <string name="section_transport">교통</string>
+    <string name="section_clubhouse">클럽하우스</string>
+    <string name="section_course">코스</string>
+    <string name="course_delete_title">코스를 삭제할까요?</string>
+    <string name="course_delete_text">\"%1$s\"을(를) 삭제하면 되돌릴 수 없습니다.</string>
+    <string name="course_delete_blocked_title">삭제할 수 없습니다</string>
+    <plurals name="course_delete_blocked_text">
+        <item quantity="other">\"%1$s\"으로 기록된 라운드가 %2$d개 있어 삭제할 수 없습니다. 홈 화면에서 그 라운드들을 먼저 삭제해주세요.</item>
+    </plurals>
+    <string name="course_name">코스 이름</string>
+    <string name="course_name_required">코스 이름을 입력하세요.</string>
+    <string name="par_by_hole">홀별 파</string>
+    <string name="total_par">총 파 %1$d</string>
+    <string name="out_par">OUT 1~9 · 파 %1$d</string>
+    <string name="in_par">IN 10~18 · 파 %1$d</string>
+    <string name="review_optional">리뷰 (선택 입력)</string>
+    <string name="rating">평점</string>
+    <string name="difficulty">난이도</string>
+    <string name="difficulty_value">난이도 %1$d</string>
+    <string name="region">지역</string>
+    <string name="distance">거리</string>
+    <string name="travel_time">시간</string>
+    <string name="one_line_review">한줄평</string>
+    <string name="transport_input">교통 (거리, 경로 등)</string>
+    <string name="clubhouse_input">클럽하우스 (외관/내관, 소품 등)</string>
+    <string name="course_input">코스 (티샷, 코스, 그린 등)</string>
+
+    <!-- 코스 영상 -->
+    <string name="youtube_links">유튜브 링크</string>
+    <string name="youtube_save_first">코스를 저장한 후에 유튜브 링크를 추가할 수 있어요.</string>
+    <string name="link_add">링크 추가</string>
+    <string name="links_empty">아직 추가한 링크가 없어요.</string>
+    <string name="link_delete_title">링크를 삭제할까요?</string>
+    <string name="link_delete_text">\"%1$s\"를 삭제하면 되돌릴 수 없습니다.</string>
+    <string name="youtube_link_add">유튜브 링크 추가</string>
+    <string name="video_search">영상 검색</string>
+    <string name="search">검색</string>
+    <string name="searching">검색 중...</string>
+    <string name="youtube_share_hint">유튜브에서 영상을 찾은 뒤 공유 > K-Golf를 누르면 추가할 수 있어요. 주소를 복사해 아래에 붙여 넣어도 돼요.</string>
+    <string name="find_on_youtube">유튜브에서 찾기</string>
+    <string name="search_pick_hint">위 목록에서 선택하거나, 아래에 URL을 직접 입력할 수 있어요.</string>
+    <string name="youtube_url">유튜브 URL</string>
+    <string name="category_round">라운딩</string>
+    <string name="category_course">코스</string>
+    <string name="share_only_youtube">유튜브 영상만 추가할 수 있어요</string>
+    <string name="share_added">%1$s에 영상을 추가했어요</string>
+    <string name="share_add_to">%1$s에 추가</string>
+    <string name="share_choose_course">영상을 넣을 코스</string>
+    <string name="share_adding">영상을 추가하는 중이에요.</string>
+    <string name="share_no_courses">등록된 코스가 없어요. K-Golf의 \"코스 관리\"에서 골프장을 추가한 뒤 다시 공유해 주세요.</string>
+    <string name="open_app">K-Golf 열기</string>
+
+    <!-- 라운드 시작 -->
+    <string name="setup_title">설정 &amp; 코스선택</string>
+    <string name="back_text">&lt; 뒤로</string>
+    <string name="use_watch_gps">와치 GPS 켜기</string>
+    <string name="use_watch_gps_hint">\u0020(꺼져있으면 핸드폰 GPS 사용)</string>
+    <string name="use_google_map">해외 코스 (구글맵 사용)</string>
+    <string name="use_google_map_hint">\u0020(꺼져있으면 카카오맵 사용)</string>
+    <string name="tap_course_to_start">라운딩할 코스를 터치하시면 라운딩이 시작됩니다.</string>
+    <string name="select_no_courses">등록된 코스가 없습니다. \"코스 관리\"에서 코스를 추가해주세요.</string>
+
+    <!-- 알림 -->
+    <string name="channel_recording">라운드 워치 연동</string>
+    <string name="recording_title">라운딩 기록 중 (워치 연동)</string>
+    <string name="recording_text">워치에서 타수/홀 이동을 조작할 수 있습니다</string>
+    <string name="channel_watch_battery">와치 배터리 경고</string>
+    <string name="channel_watch_battery_text" formatted="false">워치 배터리가 10% 미만, 5% 미만으로 떨어질 때 알려줍니다</string>
+    <string name="watch_battery_title">와치 배터리 %1$d%%</string>
+    <string name="watch_battery_critical">곧 꺼질 수 있어요. 꺼지면 폰 화면에서 타수를 입력하세요.</string>
+    <string name="watch_battery_low">배터리가 부족해요. 충전이 필요해요.</string>
+</resources>

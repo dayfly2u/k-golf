@@ -40,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +49,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.backup.BackupManager
 import com.golfrecorder.data.local.dto.RoundSummary
 import com.golfrecorder.data.repository.CourseRepository
@@ -166,14 +169,27 @@ fun RoundHistoryScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // 언어 창이 열려 있으면 열 때의 앱 언어, 닫혀 있으면 null.
+    var languageDialogCurrent by remember { mutableStateOf<AppLanguage?>(null) }
+    languageDialogCurrent?.let { current ->
+        LanguageDialog(
+            current = current,
+            onSelect = { language ->
+                languageDialogCurrent = null
+                if (language != current) applyAppLanguage(context, language)
+            },
+            onDismiss = { languageDialogCurrent = null },
+        )
+    }
+
     val backupLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
         if (uri != null) {
             scope.launch {
                 runCatching { BackupManager.backup(context, uri) }
-                    .onSuccess { Toast.makeText(context, "백업 완료", Toast.LENGTH_SHORT).show() }
-                    .onFailure { Toast.makeText(context, "백업 실패: ${it.message}", Toast.LENGTH_LONG).show() }
+                    .onSuccess { Toast.makeText(context, context.getString(R.string.backup_done), Toast.LENGTH_SHORT).show() }
+                    .onFailure { Toast.makeText(context, context.getString(R.string.backup_failed, it.message), Toast.LENGTH_LONG).show() }
             }
         }
     }
@@ -186,9 +202,9 @@ fun RoundHistoryScreen(
     restorePendingUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { restorePendingUri = null },
-            title = { Text("백업을 복원할까요?") },
+            title = { Text(stringResource(R.string.restore_confirm_title)) },
             text = {
-                Text("복원하면 지금 기기에 저장된 모든 코스·라운드 기록이 이 백업 파일 내용으로 대체됩니다. 되돌릴 수 없습니다.")
+                Text(stringResource(R.string.restore_confirm_text))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -204,12 +220,12 @@ fun RoundHistoryScreen(
                                 if (intent != null) context.startActivity(intent)
                                 Process.killProcess(Process.myPid())
                             }
-                            .onFailure { Toast.makeText(context, "복원 실패: ${it.message}", Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(context, context.getString(R.string.restore_failed, it.message), Toast.LENGTH_LONG).show() }
                     }
-                }) { Text("복원") }
+                }) { Text(stringResource(R.string.restore)) }
             },
             dismissButton = {
-                TextButton(onClick = { restorePendingUri = null }) { Text("취소") }
+                TextButton(onClick = { restorePendingUri = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -236,24 +252,34 @@ fun RoundHistoryScreen(
                 TextButton(
                     onClick = { backupLauncher.launch(BackupManager.backupFileName()) },
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                ) { Text("백업", style = MaterialTheme.typography.bodySmall) }
+                ) { Text(stringResource(R.string.backup), style = MaterialTheme.typography.bodySmall) }
                 TextButton(
                     onClick = { restoreLauncher.launch(arrayOf("*/*")) },
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                ) { Text("복원", style = MaterialTheme.typography.bodySmall) }
+                ) { Text(stringResource(R.string.restore), style = MaterialTheme.typography.bodySmall) }
+                TextButton(
+                    onClick = {
+                        if (appLanguageSupported()) {
+                            languageDialogCurrent = currentAppLanguage(context)
+                        } else {
+                            Toast.makeText(context, context.getString(R.string.language_needs_android13), Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                ) { Text(stringResource(R.string.language), style = MaterialTheme.typography.bodySmall) }
             }
         },
     ) { padding ->
         if (rounds.isEmpty()) {
             Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-                Text("아직 기록된 라운드가 없어요.", color = GolfTokens.TextPrimary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.home_empty), color = GolfTokens.TextPrimary, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
-                Text("1. 오른쪽 위 \"코스 관리\"에서 골프장을 추가하세요.", color = GolfTokens.TextPrimary)
+                Text(stringResource(R.string.home_empty_step1), color = GolfTokens.TextPrimary)
                 Spacer(Modifier.height(4.dp))
-                Text("2. \"새 라운딩 시작!\"을 눌러 코스를 고르세요.", color = GolfTokens.TextPrimary)
+                Text(stringResource(R.string.home_empty_step2), color = GolfTokens.TextPrimary)
                 Spacer(Modifier.height(16.dp))
                 PrimaryCtaButton(
-                    text = "새 라운딩 시작!",
+                    text = stringResource(R.string.start_round),
                     onClick = onStartRound,
                     icon = Icons.Filled.Add,
                     modifier = Modifier.height(GolfTokens.PrimaryButtonHeight),
@@ -283,12 +309,12 @@ fun RoundHistoryScreen(
                     ) {
                         Column {
                             Text(
-                                if (yearFilter == null) "총 라운드" else "${yearFilter}년 라운드",
+                                if (yearFilter == null) stringResource(R.string.all_rounds) else stringResource(R.string.year_rounds, yearFilter),
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = GolfTokens.TextPrimary,
                             )
-                            Text("${visibleRounds.size}회", fontSize = 12.sp, color = GolfTokens.TextSecondary)
+                            Text(pluralStringResource(R.plurals.round_count, visibleRounds.size, visibleRounds.size), fontSize = 12.sp, color = GolfTokens.TextSecondary)
                         }
                         RoundSortToggle(selected = sortMode, onSelect = { sortMode = it })
                     }
@@ -335,7 +361,7 @@ fun RoundHistoryScreen(
                                     )
                                     if (round.courseId == null) {
                                         Text(
-                                            " (삭제됨)",
+                                            stringResource(R.string.deleted_suffix),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = GolfTokens.TextSecondary,
                                         )
@@ -383,7 +409,7 @@ fun RoundHistoryScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp),
             )
             PrimaryCtaButton(
-                text = "새 라운딩 시작!",
+                text = stringResource(R.string.start_round),
                 onClick = onStartRound,
                 icon = Icons.Filled.Add,
                 modifier = Modifier

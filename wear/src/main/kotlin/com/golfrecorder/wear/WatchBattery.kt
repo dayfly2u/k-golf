@@ -48,9 +48,6 @@ fun shouldReportBattery(old: BatteryInfo?, new: BatteryInfo): Boolean = when {
     else -> new.warning != WearSync.BATTERY_WARNING_NONE && old.percent != new.percent
 }
 
-/** 상태 줄 알약 문구. 연결 끊김은 알약의 Wi-Fi 끊김 아이콘이 따로 알려준다. */
-fun batteryPillText(percent: Int): String = "배터리 ${percent}%"
-
 /** 경고 단계가 올라갈 때 진동 패턴(ms: 대기, 진동, 대기, 진동…). 경고가 아니면 null. LOW는 한 번 길게, CRITICAL은 세 번. */
 fun batteryVibration(warning: Int): LongArray? = when (warning) {
     WearSync.BATTERY_WARNING_LOW -> longArrayOf(0, 500)

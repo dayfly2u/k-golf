@@ -18,9 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.golfrecorder.R
 import com.golfrecorder.ui.theme.GolfFonts
 import com.golfrecorder.ui.theme.GolfIcons
 import com.golfrecorder.ui.theme.GolfTokens
@@ -38,7 +40,7 @@ fun GreenDistanceBox(distanceMeters: Int, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        Text("그린 중앙까지", fontSize = 11.sp, color = GolfTokens.CardBackground.copy(alpha = 0.85f))
+        Text(stringResource(R.string.to_green_center), fontSize = 11.sp, color = GolfTokens.CardBackground.copy(alpha = 0.85f))
         Text(
             "${distanceMeters}m",
             fontFamily = GolfFonts.NumberFontFamily,
@@ -65,7 +67,7 @@ private fun RecenterPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(GolfIcons.Crosshair, contentDescription = null, modifier = Modifier.size(16.dp), tint = GolfTokens.TextPrimary)
-        Text("위치 조정", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextPrimary)
+        Text(stringResource(R.string.recenter), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextPrimary)
     }
 }
 

@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +50,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.data.local.relation.CourseWithHoles
 import com.golfrecorder.service.RoundRecordingService
 import com.golfrecorder.data.repository.CourseRepository
@@ -61,7 +63,8 @@ import com.golfrecorder.domain.model.PenaltyType
 import com.golfrecorder.domain.model.calculateDriverDistanceStats
 import com.golfrecorder.domain.model.computeRecentRank
 import com.golfrecorder.domain.model.formatToPar
-import com.golfrecorder.domain.model.roundSetupNote
+import com.golfrecorder.domain.model.locationSourceLabel
+import com.golfrecorder.domain.model.mapProviderLabel
 import com.golfrecorder.ui.common.StatGrid
 import com.golfrecorder.ui.common.formatRoundPeriod
 import com.golfrecorder.ui.common.StatItem
@@ -179,10 +182,10 @@ class RoundSummaryViewModel(
         course?.course?.name ?: round?.round?.courseName.orEmpty()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
 
-    /** "와치 GPS · 카카오맵" 같은 위치·지도 설정 한 줄 — 라운드를 시작할 때 코스 선택 화면에서
+    /** "와치 GPS · 카카오맵" 같은 위치·지도 설정(문구 리소스 둘) — 라운드를 시작할 때 코스 선택 화면에서
      * 정한 값이라 라운드 내내 고정이다. 스코어카드 헤더 우측에 쓴다. */
-    val setupNote: StateFlow<String?> = roundWithRecords
-        .map { rwr -> rwr?.round?.let { roundSetupNote(it.locationSource, it.mapProvider) } }
+    val setupLabels: StateFlow<Pair<Int, Int>?> = roundWithRecords
+        .map { rwr -> rwr?.round?.let { locationSourceLabel(it.locationSource) to mapProviderLabel(it.mapProvider) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 }
 
@@ -212,7 +215,7 @@ fun RoundSummaryScreen(
     val penaltyCounts by viewModel.penaltyCounts.collectAsStateWithLifecycle()
     val roundTimes by viewModel.roundTimes.collectAsStateWithLifecycle()
     val recentRank by viewModel.recentRank.collectAsStateWithLifecycle()
-    val setupNote by viewModel.setupNote.collectAsStateWithLifecycle()
+    val setupLabels by viewModel.setupLabels.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showReviewDialog by remember { mutableStateOf(false) }
@@ -228,8 +231,8 @@ fun RoundSummaryScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("라운드를 삭제할까요?") },
-            text = { Text("삭제하면 되돌릴 수 없습니다.") },
+            title = { Text(stringResource(R.string.round_delete_title)) },
+            text = { Text(stringResource(R.string.round_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteConfirm = false
@@ -238,10 +241,10 @@ fun RoundSummaryScreen(
                     // 안 그러면 삭제된 라운드의 낡은 정보가 워치에 계속 남아있게 된다.
                     RoundRecordingService.stop(context)
                     viewModel.delete(onHome)
-                }) { Text("삭제") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("취소") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -274,21 +277,21 @@ fun RoundSummaryScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onHome) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "홈으로", tint = GolfTokens.CardBackground)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.go_home), tint = GolfTokens.CardBackground)
                     }
                     // 제목이 남는 폭을 전부 차지하고(weight) 삭제 버튼은 먼저 측정돼 항상 제 크기를
                     // 지킨다 — 코스 이름이 길면 제목이 줄바꿈될 뿐 버튼이 밀려나지 않는다.
                     Column(modifier = Modifier.weight(1f)) {
                         Row {
                             Text(
-                                courseName.ifBlank { "라운드 결과" },
+                                courseName.ifBlank { stringResource(R.string.round_results) },
                                 color = GolfTokens.CardBackground,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             if (viewModel.courseId == null && courseName.isNotBlank()) {
                                 Text(
-                                    " (삭제됨)",
+                                    stringResource(R.string.deleted_suffix),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = GolfTokens.CardBackground.copy(alpha = 0.75f),
                                 )
@@ -303,7 +306,7 @@ fun RoundSummaryScreen(
                         }
                     }
                     TextButton(onClick = { showDeleteConfirm = true }) {
-                        Text("삭제", color = GolfTokens.CardBackground)
+                        Text(stringResource(R.string.delete), color = GolfTokens.CardBackground)
                     }
                 }
                 Row(
@@ -332,7 +335,7 @@ fun RoundSummaryScreen(
                         )
                         recentRank?.let { (rank, pool) ->
                             Text(
-                                "최근 ${pool}회 중 ${rank}위",
+                                stringResource(R.string.recent_rank, pool, rank),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = GolfTokens.TextPrimary,
@@ -361,7 +364,7 @@ fun RoundSummaryScreen(
                 ) {
                     Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("리뷰 쓰기", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.write_review), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         },
@@ -383,21 +386,21 @@ fun RoundSummaryScreen(
                     StatItem(label = "L-GIR", value = "${percentOfHoles(girCount)}%", sub = "$girCount/$totalHoles"),
                     // 홀당 평균이 주 값이고 전체 개수는 작은 보조 값 — 라운드 길이(9/18홀)와 무관하게
                     // 비교할 수 있는 쪽을 크게 보여준다.
-                    StatItem(label = "홀당 퍼팅", value = "%.1f".format(avgPutts), sub = "총 $totalPutts"),
+                    StatItem(label = stringResource(R.string.putts_per_hole_short), value = "%.1f".format(avgPutts), sub = stringResource(R.string.total_putts, totalPutts)),
                     StatItem(
-                        label = "드라이버 평균",
+                        label = stringResource(R.string.avg_drive),
                         value = driverStats.avgMeters?.roundToInt()?.toString() ?: "-",
                         sub = "m",
                     ),
                     StatItem(
-                        label = "드라이버 최장",
+                        label = stringResource(R.string.longest_drive),
                         value = driverStats.maxMeters?.roundToInt()?.toString() ?: "-",
                         sub = "m",
                     ),
                     StatItem(
-                        label = "벌타",
+                        label = stringResource(R.string.penalties),
                         value = "${penaltyCounts.first + penaltyCounts.second}",
-                        sub = "OB ${penaltyCounts.first} · 해저드 ${penaltyCounts.second}",
+                        sub = stringResource(R.string.penalty_breakdown, penaltyCounts.first, penaltyCounts.second),
                     ),
                 ),
                 columns = 3,
@@ -408,7 +411,7 @@ fun RoundSummaryScreen(
                 holeResults = holeResults,
                 enabled = viewModel.courseId != null,
                 onHoleClick = onEditHole,
-                setupNote = setupNote,
+                setupNote = setupLabels?.let { (source, map) -> "${stringResource(source)} · ${stringResource(map)}" },
             )
             ReviewCard(
                 price = viewModel.price,

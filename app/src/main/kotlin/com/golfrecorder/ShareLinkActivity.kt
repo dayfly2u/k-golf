@@ -26,7 +26,7 @@ class ShareLinkActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val url = extractYoutubeUrl(intent.getStringExtra(Intent.EXTRA_TEXT))
         if (url == null) {
-            Toast.makeText(this, "유튜브 영상만 추가할 수 있어요", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.share_only_youtube), Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -36,7 +36,7 @@ class ShareLinkActivity : ComponentActivity() {
                     viewModel = viewModel,
                     url = url,
                     onAdded = { courseName ->
-                        Toast.makeText(this, "${courseName}에 영상을 추가했어요", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.share_added, courseName), Toast.LENGTH_SHORT).show()
                         finish()
                     },
                     onOpenApp = {

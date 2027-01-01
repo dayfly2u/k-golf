@@ -12,7 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.golfrecorder.R
 
 /**
  * listState 기준으로 아래에 아직 안 보이는 항목이 더 있을 때(canScrollForward)
@@ -28,7 +30,7 @@ fun MoreBelowIndicator(listState: LazyListState, modifier: Modifier = Modifier) 
         exit = fadeOut(),
     ) {
         Text(
-            "▼ 더 있음",
+            stringResource(R.string.more_below),
             style = MaterialTheme.typography.labelSmall,
             color = Color.White,
             modifier = Modifier

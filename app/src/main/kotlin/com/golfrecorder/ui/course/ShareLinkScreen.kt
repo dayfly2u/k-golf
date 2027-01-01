@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.data.local.entity.CourseEntity
 import com.golfrecorder.data.repository.CourseRepository
 import com.golfrecorder.data.repository.CourseYoutubeLinkRepository
@@ -103,13 +105,14 @@ fun ShareLinkScreen(
     val added by viewModel.added.collectAsStateWithLifecycle()
     var selectedCourse by remember { mutableStateOf<CourseEntity?>(null) }
 
+    val courseFallbackName = stringResource(R.string.section_course)
     LaunchedEffect(added) {
-        if (added) onAdded(selectedCourse?.name ?: "코스")
+        if (added) onAdded(selectedCourse?.name ?: courseFallbackName)
     }
 
     selectedCourse?.takeIf { !isAdding }?.let { course ->
         AddYoutubeLinkDialog(
-            title = "${course.name}에 추가",
+            title = stringResource(R.string.share_add_to, course.name),
             initialQuery = course.name,
             initialUrl = url,
             searchEnabled = false,
@@ -122,10 +125,10 @@ fun ShareLinkScreen(
         containerColor = GolfTokens.Background,
         topBar = {
             TopAppBar(
-                title = { Text("영상을 넣을 코스", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.share_choose_course), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -134,17 +137,17 @@ fun ShareLinkScreen(
         val list = courses ?: return@Scaffold
         when {
             isAdding -> Text(
-                "영상을 추가하는 중이에요.",
+                stringResource(R.string.share_adding),
                 color = GolfTokens.TextPrimary,
                 modifier = Modifier.padding(padding).padding(16.dp),
             )
             list.isEmpty() -> Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
                 Text(
-                    "등록된 코스가 없어요. K-Golf의 \"코스 관리\"에서 골프장을 추가한 뒤 다시 공유해 주세요.",
+                    stringResource(R.string.share_no_courses),
                     color = GolfTokens.TextPrimary,
                 )
                 Spacer(Modifier.height(16.dp))
-                PrimaryCtaButton(text = "K-Golf 열기", onClick = onOpenApp)
+                PrimaryCtaButton(text = stringResource(R.string.open_app), onClick = onOpenApp)
             }
             else -> Box(modifier = Modifier.padding(padding).fillMaxSize()) {
                 val listState = rememberLazyListState()

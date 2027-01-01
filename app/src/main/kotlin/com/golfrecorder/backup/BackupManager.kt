@@ -3,6 +3,7 @@ package com.golfrecorder.backup
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import com.golfrecorder.R
 import com.golfrecorder.data.local.AppDatabase
 import java.io.File
 import java.text.SimpleDateFormat
@@ -42,7 +43,7 @@ object BackupManager {
         val dbFile = context.getDatabasePath(DB_NAME)
         context.contentResolver.openOutputStream(destination)?.use { output ->
             dbFile.inputStream().use { input -> input.copyTo(output) }
-        } ?: error("백업 파일을 열 수 없습니다.")
+        } ?: error(context.getString(R.string.backup_error_open))
     }
 
     private fun isValidSqliteFile(file: File): Boolean {
@@ -69,16 +70,16 @@ object BackupManager {
         try {
             context.contentResolver.openInputStream(source)?.use { input ->
                 staging.outputStream().use { output -> input.copyTo(output) }
-            } ?: error("복원할 파일을 열 수 없습니다.")
+            } ?: error(context.getString(R.string.restore_error_open))
 
-            if (!isValidSqliteFile(staging)) error("올바른 백업 파일이 아닙니다.")
+            if (!isValidSqliteFile(staging)) error(context.getString(R.string.restore_error_not_backup))
             // 지금 DB가 망가져서 안 열리는 상황이 바로 복원이 필요한 때이므로, 못 읽으면 버전 비교만 건너뛴다.
             val currentVersion = runCatching { AppDatabase.getInstance(context).openHelper.readableDatabase.version }.getOrNull()
             SQLiteDatabase.openDatabase(staging.path, null, SQLiteDatabase.OPEN_READONLY).use { backup ->
                 // isDatabaseIntegrityOk가 내부적으로 PRAGMA integrity_check를 돌린다 — 헤더만 맞고 내용물이
                 // 잘린/손상된 파일까지 여기서 걸러진다.
-                if (!backup.isDatabaseIntegrityOk) error("백업 파일이 손상되어 있습니다.")
-                checkBelongsToThisApp(backup, currentVersion)
+                if (!backup.isDatabaseIntegrityOk) error(context.getString(R.string.restore_error_damaged))
+                checkBelongsToThisApp(context, backup, currentVersion)
             }
 
             // 복원이 잘못돼도 되돌릴 수 있도록 교체 직전 현재 DB를 따로 남겨 둔다.
@@ -104,13 +105,13 @@ object BackupManager {
      * 다음 실행에서 Room이 DB를 열지 못해 앱이 뜨지 않았다(되돌리려면 `.before_restore` 파일을 손으로 옮겨야 했다).
      * 더 낮은 버전의 백업은 괜찮다 — 다음 실행 때 마이그레이션이 올려 준다.
      */
-    private fun checkBelongsToThisApp(backup: SQLiteDatabase, currentVersion: Int?) {
+    private fun checkBelongsToThisApp(context: Context, backup: SQLiteDatabase, currentVersion: Int?) {
         val tables = backup.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { cursor ->
             buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
         }
-        if (backup.version < 1 || !tables.containsAll(REQUIRED_TABLES)) error("이 앱의 백업 파일이 아닙니다.")
+        if (backup.version < 1 || !tables.containsAll(REQUIRED_TABLES)) error(context.getString(R.string.restore_error_other_app))
         if (currentVersion != null && backup.version > currentVersion) {
-            error("더 새 버전의 앱에서 만든 백업입니다. 앱을 업데이트한 뒤 복원해 주세요.")
+            error(context.getString(R.string.restore_error_newer))
         }
     }
 }

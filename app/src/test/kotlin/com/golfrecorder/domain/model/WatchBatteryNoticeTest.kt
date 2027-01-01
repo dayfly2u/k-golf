@@ -1,5 +1,7 @@
 package com.golfrecorder.domain.model
 
+import com.golfrecorder.R
+import com.golfrecorder.StringFiles
 import com.golfrecorder.wearsync.WearSync
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -33,9 +35,9 @@ class WatchBatteryNoticeTest {
 
     @Test
     fun `알림 제목은 퍼센트 문구는 단계별`() {
-        assertEquals("와치 배터리 9%", watchBatteryNoticeTitle(9))
-        assertEquals("배터리가 부족해요. 충전이 필요해요.", watchBatteryNoticeBody(low))
-        assertEquals("곧 꺼질 수 있어요. 꺼지면 폰 화면에서 타수를 입력하세요.", watchBatteryNoticeBody(critical))
+        assertEquals("와치 배터리 9%", StringFiles.korean(R.string.watch_battery_title).format(9))
+        assertEquals("배터리가 부족해요. 충전이 필요해요.", StringFiles.korean(watchBatteryNoticeBody(low)))
+        assertEquals("곧 꺼질 수 있어요. 꺼지면 폰 화면에서 타수를 입력하세요.", StringFiles.korean(watchBatteryNoticeBody(critical)))
         assertNotEquals(watchBatteryNoticeBody(low), watchBatteryNoticeBody(critical))
     }
 }

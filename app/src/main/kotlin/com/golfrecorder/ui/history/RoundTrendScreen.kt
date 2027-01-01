@@ -1,5 +1,6 @@
 package com.golfrecorder.ui.history
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +47,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.data.repository.PenaltyRepository
 import com.golfrecorder.data.repository.RoundRepository
 import com.golfrecorder.data.repository.ShotRepository
@@ -111,7 +115,7 @@ private data class TrendSeries(
  * [lowerIsBetter]면 작은 값이 위로 가게 세로축을 뒤집는다 — 어느 그래프든 "위로 갈수록 잘한 것".
  * 선이 둘이면 첫째 선의 숫자는 점 아래, 둘째 선의 숫자는 점 위에 단다(GIR ≤ L-GIR이라 둘째가 늘 위쪽). */
 private data class TrendMetric(
-    val title: String,
+    @param:StringRes val title: Int,
     val series: List<TrendSeries>,
     val format: (Double) -> String,
     val averageFormat: (Double) -> String = format,
@@ -122,22 +126,22 @@ private fun single(value: (RoundTrendPoint) -> Double?) = listOf(TrendSeries("",
 
 private val trendMetrics = listOf(
     TrendMetric(
-        "타수",
+        R.string.strokes,
         series = single { it.totalStrokes.toDouble() },
         format = { "${it.roundToInt()}" },
         averageFormat = { "%.1f".format(it) },
         lowerIsBetter = true,
     ),
-    TrendMetric("드라이버 거리", series = single { it.driverAvgMeters }, format = { "${it.roundToInt()}m" }),
+    TrendMetric(R.string.driving_distance, series = single { it.driverAvgMeters }, format = { "${it.roundToInt()}m" }),
     TrendMetric(
-        "홀당 퍼팅",
+        R.string.putts_per_hole,
         series = single { it.puttsPerHole },
         format = { "%.1f".format(it) },
         lowerIsBetter = true,
     ),
     // GIR은 결과 화면처럼 엄격 GIR(녹색)과 L-GIR(파랑)을 같이 그린다.
     TrendMetric(
-        "GIR",
+        R.string.gir,
         series = listOf(
             TrendSeries("GIR", { it.girPercent }, GolfTokens.FieldGreen),
             TrendSeries("L-GIR", { it.looseGirPercent }, GolfTokens.HazardBorder),
@@ -146,7 +150,7 @@ private val trendMetrics = listOf(
     ),
     // 벌타는 홈 카드 타일처럼 기록된 벌타 개수 — 적을수록 위.
     TrendMetric(
-        "벌타",
+        R.string.penalties,
         series = single { it.penaltyCount.toDouble() },
         format = { "${it.roundToInt()}" },
         averageFormat = { "%.1f".format(it) },
@@ -165,10 +169,10 @@ fun RoundTrendScreen(viewModel: RoundTrendViewModel, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("최근 ${TREND_ROUND_COUNT}경기 추이", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.trend_title, TREND_ROUND_COUNT), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -183,7 +187,7 @@ fun RoundTrendScreen(viewModel: RoundTrendViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (list.isEmpty()) {
-                Text("끝난 18홀 라운드가 아직 없어요.", color = GolfTokens.TextPrimary)
+                Text(stringResource(R.string.trend_empty), color = GolfTokens.TextPrimary)
                 return@Column
             }
             TrendRoundList(list)
@@ -197,7 +201,7 @@ fun RoundTrendScreen(viewModel: RoundTrendViewModel, onBack: () -> Unit) {
 private fun TrendRoundList(points: List<RoundTrendPoint>) {
     GolfCard {
         Text(
-            "끝난 18홀 라운드 ${points.size}경기 · 왼쪽이 오래된 경기, 노란 점이 가장 최근 · 위로 갈수록 잘한 기록",
+            pluralStringResource(R.plurals.trend_caption, points.size, points.size),
             fontSize = 12.sp,
             color = GolfTokens.TextSecondary,
         )
@@ -236,11 +240,11 @@ private fun TrendCard(metric: TrendMetric, points: List<RoundTrendPoint>) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(metric.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
+            Text(stringResource(metric.title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
             if (metric.series.size == 1) {
                 val present = seriesValues[0].filterNotNull()
                 if (present.isNotEmpty()) {
-                    Text("평균 ${metric.averageFormat(present.average())}", fontSize = 12.sp, color = GolfTokens.TextSecondary)
+                    Text(stringResource(R.string.trend_avg, metric.averageFormat(present.average())), fontSize = 12.sp, color = GolfTokens.TextSecondary)
                 }
             } else {
                 // 범례: ● GIR 평균 22%   ● L-GIR 평균 40%
@@ -252,7 +256,7 @@ private fun TrendCard(metric: TrendMetric, points: List<RoundTrendPoint>) {
                             Text(
                                 buildString {
                                     append(series.label)
-                                    if (present.isNotEmpty()) append(" 평균 ${metric.averageFormat(present.average())}")
+                                    if (present.isNotEmpty()) append(stringResource(R.string.trend_legend_avg_suffix, metric.averageFormat(present.average())))
                                 },
                                 fontSize = 12.sp,
                                 color = GolfTokens.TextSecondary,
@@ -264,7 +268,7 @@ private fun TrendCard(metric: TrendMetric, points: List<RoundTrendPoint>) {
         }
         if (!anyPresent) {
             Text(
-                "기록이 없어요",
+                stringResource(R.string.trend_no_data),
                 fontSize = 13.sp,
                 color = GolfTokens.TextSecondary,
                 modifier = Modifier.padding(vertical = 20.dp),

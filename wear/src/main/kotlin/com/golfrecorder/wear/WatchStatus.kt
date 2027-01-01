@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.coerceAtLeast
@@ -28,7 +29,7 @@ fun WatchStatusLine(badge: StatusBadge, battery: BatteryInfo?, scale: WatchScale
     val warning = battery?.warning ?: WearSync.BATTERY_WARNING_NONE
     if (battery != null && warning != WearSync.BATTERY_WARNING_NONE && badge != StatusBadge.GPS_FAILURE) {
         WatchAmberPill(
-            text = batteryPillText(battery.percent),
+            text = stringResource(R.string.battery_percent, battery.percent),
             showWifiOff = badge == StatusBadge.DISCONNECTED,
             scale = scale,
             critical = warning == WearSync.BATTERY_WARNING_CRITICAL,
@@ -45,15 +46,15 @@ fun WatchStatusLine(badge: StatusBadge, battery: BatteryInfo?, scale: WatchScale
                     .background(WatchColors.ConnectedDot),
             )
             Text(
-                "폰 연결됨",
+                stringResource(R.string.phone_connected),
                 color = WatchColors.Label,
                 fontSize = scale.sp(11f),
                 lineHeight = scale.lineSp(11f),
                 maxLines = 1,
             )
         }
-        StatusBadge.DISCONNECTED -> WatchAmberPill("폰 연결 끊김", showWifiOff = true, scale = scale)
-        StatusBadge.GPS_FAILURE -> WatchAmberPill("GPS 신호 없음", showWifiOff = false, scale = scale)
+        StatusBadge.DISCONNECTED -> WatchAmberPill(stringResource(R.string.phone_disconnected), showWifiOff = true, scale = scale)
+        StatusBadge.GPS_FAILURE -> WatchAmberPill(stringResource(R.string.no_gps_signal), showWifiOff = false, scale = scale)
     }
 }
 

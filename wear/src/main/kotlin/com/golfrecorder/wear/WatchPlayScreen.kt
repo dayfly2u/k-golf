@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -56,7 +57,7 @@ fun WatchPlayScreen(
                     onClick = { onMove(HoleMoveDirection.PREVIOUS) },
                     size = scale.touch(44f, minDp = 34f),
                     background = WatchColors.ButtonDark,
-                    description = "이전 홀",
+                    description = stringResource(R.string.previous_hole),
                     enabled = state.holeNumber > 1,
                 ) { WatchChevron(pointsRight = false, color = WatchColors.White, iconSize = scale.dp(18f).coerceAtLeast(14.dp)) }
                 Column(
@@ -78,14 +79,14 @@ fun WatchPlayScreen(
                     onClick = { onMove(HoleMoveDirection.NEXT) },
                     size = scale.touch(44f, minDp = 34f),
                     background = WatchColors.ButtonDark,
-                    description = "다음 홀",
+                    description = stringResource(R.string.next_hole),
                     enabled = state.holeNumber < state.holeCount,
                 ) { WatchChevron(pointsRight = true, color = WatchColors.White, iconSize = scale.dp(18f).coerceAtLeast(14.dp)) }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(scale.dp(6f).coerceAtLeast(2.dp))) {
                 StepperRow(
-                    label = "그린까지",
+                    label = stringResource(R.string.to_green),
                     value = state.strokesToGreen,
                     canDecrement = state.strokesToGreen > 0,
                     onDecrement = { onAction(WearSync.ACTION_DECREMENT_TO_GREEN) },
@@ -94,7 +95,7 @@ fun WatchPlayScreen(
                 )
                 // 구버전 폰은 숏게임을 따로 모르므로(퍼팅 값이 숏게임 합산) 이 줄은 0으로 두고 누르지 못하게 한다.
                 StepperRow(
-                    label = "숏게임",
+                    label = stringResource(R.string.short_game),
                     value = state.strokesShortGame,
                     canDecrement = state.strokesShortGame > 0,
                     canIncrement = state.shortGameSupported,
@@ -103,7 +104,7 @@ fun WatchPlayScreen(
                     scale = scale,
                 )
                 StepperRow(
-                    label = "퍼팅",
+                    label = stringResource(R.string.putts),
                     value = state.strokesPutt,
                     canDecrement = state.strokesPutt > 0,
                     onDecrement = { onAction(WearSync.ACTION_DECREMENT_PUTT) },
@@ -117,10 +118,10 @@ fun WatchPlayScreen(
             val numberStyle = SpanStyle(fontFamily = WatchFonts.Number, fontSize = scale.sp(16f, minSp = 13f))
             Text(
                 buildAnnotatedString {
-                    append("이 홀 ")
+                    append(stringResource(R.string.this_hole_before))
                     withStyle(numberStyle) { append("${summary.strokes}") }
-                    append("타 · ${summary.gradeName} ")
-                    withStyle(SpanStyle(color = WatchColors.Label, fontWeight = FontWeight.Normal)) { append("· 합계 ") }
+                    append(stringResource(R.string.this_hole_after, holeGradeText(summary)))
+                    withStyle(SpanStyle(color = WatchColors.Label, fontWeight = FontWeight.Normal)) { append(stringResource(R.string.this_hole_total)) }
                     withStyle(numberStyle) { append(formatTotal(total)) }
                 },
                 color = WatchColors.White,
@@ -168,7 +169,7 @@ private fun StepperRow(
             onClick = onDecrement,
             size = buttonSize,
             background = WatchColors.ButtonDark,
-            description = "$label 빼기",
+            description = stringResource(R.string.decrease, label),
             enabled = canIncrement && canDecrement,
         ) {
             Text(
@@ -193,7 +194,7 @@ private fun StepperRow(
             onClick = onIncrement,
             size = buttonSize,
             background = WatchColors.Accent,
-            description = "$label 더하기",
+            description = stringResource(R.string.increase, label),
             enabled = canIncrement,
         ) {
             Text(

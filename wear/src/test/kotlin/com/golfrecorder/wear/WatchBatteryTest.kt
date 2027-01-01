@@ -70,7 +70,7 @@ class WatchBatteryTest {
 
     @Test
     fun `알약 문구는 퍼센트만`() {
-        assertEquals("배터리 9%", batteryPillText(9))
+        assertEquals("배터리 9%", StringFiles.korean(R.string.battery_percent).format(9))
     }
 
     @Test

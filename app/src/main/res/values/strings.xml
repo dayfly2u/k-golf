@@ -1,4 +1,247 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">K-Golf</string>
+    <!-- 기본값은 영어, 한국어는 values-ko/strings.xml. 두 파일의 이름과 인자(%1$s 등)는 항상 같아야 한다(StringResourcesTest). -->
+    <string name="app_name" translatable="false">K-Golf</string>
+
+    <!-- 공통 -->
+    <string name="resource_locale">en</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="add">Add</string>
+    <string name="deleted_suffix">\u0020(deleted)</string>
+    <string name="more_below">▼ More</string>
+    <string name="price_format">%1$s</string>
+    <string name="round_period_date_pattern">EEE, MMM d HH:mm</string>
+    <string name="round_period_ongoing">%1$s–</string>
+    <string name="round_period">%1$s–%2$s (%3$dh %4$dm)</string>
+
+    <!-- 골프 용어 -->
+    <string name="score_birdie_or_better">Birdie or better</string>
+    <string name="score_under_par">Under par</string>
+    <string name="par">Par</string>
+    <string name="score_bogey">Bogey</string>
+    <string name="score_double">Double</string>
+    <string name="score_triple_plus">Triple+</string>
+    <string name="par_value">Par %1$d</string>
+    <string name="to_green">To green</string>
+    <string name="to_green_hint">From tee to green</string>
+    <string name="short_game">Short game</string>
+    <string name="short_game_hint">Approach · chip</string>
+    <string name="putts">Putts</string>
+    <string name="putts_hint">On the green</string>
+    <string name="penalties">Penalties</string>
+    <string name="penalty_label">Penalty</string>
+    <string name="hazard_count">Hazard %1$d</string>
+    <string name="hazard_plus_one">Hazard +1</string>
+    <string name="putts_per_hole_short">Putts/hole</string>
+    <string name="putts_per_hole">Putts per hole</string>
+    <string name="avg_drive">Avg drive</string>
+    <string name="longest_drive">Longest drive</string>
+    <string name="gir" translatable="false">GIR</string>
+    <string name="watch_gps">Watch GPS</string>
+    <string name="phone_gps">Phone GPS</string>
+    <string name="google_map">Google Maps</string>
+    <string name="kakao_map">Kakao Map</string>
+
+    <!-- 홈 -->
+    <string name="courses_title">Courses</string>
+    <string name="filter_all">All</string>
+    <plurals name="round_count">
+        <item quantity="one">%1$d round</item>
+        <item quantity="other">%1$d rounds</item>
+    </plurals>
+    <string name="year_avg_suffix">\u0020· avg %1$s</string>
+    <string name="avg_score">Avg score</string>
+    <string name="best_score">Best score</string>
+    <string name="handicap_estimated">Handicap (est.)</string>
+    <string name="trend_button">Last %1$d rounds ›</string>
+    <string name="sort_latest">Latest</string>
+    <string name="sort_score">Score</string>
+    <string name="sort_course">Course</string>
+    <string name="home_driver">Avg drive</string>
+    <string name="add_review">Add a review</string>
+    <string name="see_full_results">See full results ›</string>
+    <string name="start_round">Start new round</string>
+    <string name="all_rounds">All rounds</string>
+    <string name="year_rounds">Rounds in %1$d</string>
+    <string name="home_empty">No rounds yet.</string>
+    <string name="home_empty_step1">1. Tap \"Courses\" at the top right to add a golf course.</string>
+    <string name="home_empty_step2">2. Tap \"Start new round\" and choose the course.</string>
+
+    <!-- 앱 언어 -->
+    <string name="language">Language</string>
+    <string name="app_language">App language</string>
+    <string name="language_system">Phone language</string>
+    <string name="language_korean" translatable="false">한국어</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_needs_android13">You can choose a language on Android 13 or later. For now, the app follows your phone\'s language.</string>
+
+    <!-- 백업과 복원 -->
+    <string name="backup">Back up</string>
+    <string name="restore">Restore</string>
+    <string name="backup_done">Backup saved</string>
+    <string name="backup_failed">Backup failed: %1$s</string>
+    <string name="restore_failed">Restore failed: %1$s</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_text">This replaces every course and round on this device with what is in the backup file. You can\'t undo this.</string>
+    <string name="backup_error_open">Couldn\'t open the backup file.</string>
+    <string name="restore_error_open">Couldn\'t open the file to restore.</string>
+    <string name="restore_error_not_backup">This isn\'t a valid backup file.</string>
+    <string name="restore_error_damaged">The backup file is damaged.</string>
+    <string name="restore_error_other_app">This backup is from a different app.</string>
+    <string name="restore_error_newer">This backup was made by a newer version of the app. Update the app, then restore it.</string>
+
+    <!-- 최근 경기 추이 -->
+    <string name="trend_title">Last %1$d rounds</string>
+    <string name="strokes">Strokes</string>
+    <string name="driving_distance">Driving distance</string>
+    <string name="trend_empty">No finished 18-hole rounds yet.</string>
+    <plurals name="trend_caption">
+        <item quantity="one">%1$d finished 18-hole round · Higher is better</item>
+        <item quantity="other">%1$d finished 18-hole rounds · Oldest on the left, yellow dot is the latest · Higher is better</item>
+    </plurals>
+    <string name="trend_avg">Avg %1$s</string>
+    <string name="trend_legend_avg_suffix">\u0020avg %1$s</string>
+    <string name="trend_no_data">No data</string>
+
+    <!-- 라운드 진행 -->
+    <string name="to_green_center">To green center</string>
+    <string name="recenter">Recenter</string>
+    <string name="location_notice_title">Location access</string>
+    <string name="location_notice_text">K-Golf uses your location to record where you hit each shot and to measure the distance to the green. While you record a round, it keeps using your location even when the screen is off.</string>
+    <string name="location_needed">K-Golf needs your precise location to record strokes.</string>
+    <string name="allow_location">Allow location</string>
+    <string name="stroke_no_location">Couldn\'t get your location, so the stroke wasn\'t recorded</string>
+    <string name="penalty_no_location">Couldn\'t get your location, so the penalty wasn\'t recorded</string>
+    <string name="this_hole">This hole</string>
+    <string name="current_score">Score</string>
+    <string name="hole_number">Hole %1$d</string>
+    <string name="previous_hole">Prev</string>
+    <string name="next_hole">Next hole</string>
+    <string name="this_hole_summary">%1$d · %2$s</string>
+    <string name="finish">Finish</string>
+    <string name="finish_confirm_title">Finish this round?</string>
+    <string name="finish_confirm_text">You can\'t edit the holes after you finish.</string>
+    <string name="offline">You\'re offline.</string>
+    <string name="ob_undo">OB %1$d · tap to undo</string>
+    <string name="hazard_undo">Hazard %1$d · tap to undo</string>
+    <string name="driver_exclude">Exclude from driver stats</string>
+    <string name="driver_exclude_hint">Turn on if the tee shot location was missed</string>
+
+    <!-- 라운드 결과 -->
+    <string name="round_results">Round results</string>
+    <string name="go_home">Home</string>
+    <string name="round_delete_title">Delete this round?</string>
+    <string name="round_delete_text">You can\'t undo this.</string>
+    <string name="recent_rank">#%2$d of last %1$d</string>
+    <string name="total_putts">%1$d total</string>
+    <string name="penalty_breakdown">OB %1$d · Hazard %2$d</string>
+    <string name="hole_results">Hole results</string>
+    <plurals name="hole_results_basis">
+        <item quantity="one">%1$d hole</item>
+        <item quantity="other">%1$d holes</item>
+    </plurals>
+    <string name="scorecard">Scorecard</string>
+    <string name="scorecard_total">Total</string>
+    <string name="scorecard_strokes">Score</string>
+    <string name="scorecard_note">* Tap a hole to see its details and shot distances</string>
+    <string name="write_review">Write a review</string>
+    <string name="round_review">Round review</string>
+    <string name="round_review_optional">Round review (optional)</string>
+    <string name="round_review_empty">No review yet. Tap \"Write a review\" below to add one.</string>
+    <string name="round_cost">Cost</string>
+    <string name="round_cost_input">Cost</string>
+    <string name="companions">Playing partners</string>
+
+    <!-- 코스 -->
+    <string name="course_add">Add course</string>
+    <string name="course_edit">Edit course</string>
+    <string name="course_add_new">Add new course</string>
+    <plurals name="course_count">
+        <item quantity="one">%1$d course</item>
+        <item quantity="other">%1$d courses</item>
+    </plurals>
+    <string name="course_list_empty">No courses yet. Tap the button below to add one.</string>
+    <string name="course_sort">Sort</string>
+    <string name="course_sort_manual">My order</string>
+    <string name="course_sort_rating">Rating</string>
+    <string name="course_hint_manual">Tap a course to see its full review. Drag ≡ to change the order.</string>
+    <string name="course_hint_rating">Highest rated first. Ties follow your own order. To change the order yourself, tap \'My order\'.</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="course_no_detail">No detailed review yet. Tap the edit icon to add one.</string>
+    <string name="section_transport">Getting there</string>
+    <string name="section_clubhouse">Clubhouse</string>
+    <string name="section_course">Course</string>
+    <string name="course_delete_title">Delete this course?</string>
+    <string name="course_delete_text">\"%1$s\" will be deleted. You can\'t undo this.</string>
+    <string name="course_delete_blocked_title">Can\'t delete</string>
+    <plurals name="course_delete_blocked_text">
+        <item quantity="one">\"%1$s\" can\'t be deleted because it has %2$d recorded round. Delete that round from the home screen first.</item>
+        <item quantity="other">\"%1$s\" can\'t be deleted because it has %2$d recorded rounds. Delete those rounds from the home screen first.</item>
+    </plurals>
+    <string name="course_name">Course name</string>
+    <string name="course_name_required">Enter a course name.</string>
+    <string name="par_by_hole">Par by hole</string>
+    <string name="total_par">Total par %1$d</string>
+    <string name="out_par">OUT 1–9 · Par %1$d</string>
+    <string name="in_par">IN 10–18 · Par %1$d</string>
+    <string name="review_optional">Review (optional)</string>
+    <string name="rating">Rating</string>
+    <string name="difficulty">Difficulty</string>
+    <string name="difficulty_value">Difficulty %1$d</string>
+    <string name="region">Region</string>
+    <string name="distance">Distance</string>
+    <string name="travel_time">Time</string>
+    <string name="one_line_review">One-line review</string>
+    <string name="transport_input">Getting there (distance, route…)</string>
+    <string name="clubhouse_input">Clubhouse (exterior, interior, amenities…)</string>
+    <string name="course_input">Course (tee shots, layout, greens…)</string>
+
+    <!-- 코스 영상 -->
+    <string name="youtube_links">YouTube links</string>
+    <string name="youtube_save_first">Save the course first, then you can add YouTube links.</string>
+    <string name="link_add">Add link</string>
+    <string name="links_empty">No links yet.</string>
+    <string name="link_delete_title">Delete this link?</string>
+    <string name="link_delete_text">\"%1$s\" will be deleted. You can\'t undo this.</string>
+    <string name="youtube_link_add">Add YouTube link</string>
+    <string name="video_search">Search videos</string>
+    <string name="search">Search</string>
+    <string name="searching">Searching…</string>
+    <string name="youtube_share_hint">Find a video on YouTube, then tap Share > K-Golf to add it. You can also paste its link below.</string>
+    <string name="find_on_youtube">Find on YouTube</string>
+    <string name="search_pick_hint">Pick a video above, or enter a URL below.</string>
+    <string name="youtube_url">YouTube URL</string>
+    <string name="category_round">Round</string>
+    <string name="category_course">Course</string>
+    <string name="share_only_youtube">Only YouTube videos can be added</string>
+    <string name="share_added">Video added to %1$s</string>
+    <string name="share_add_to">Add to %1$s</string>
+    <string name="share_choose_course">Choose a course</string>
+    <string name="share_adding">Adding the video…</string>
+    <string name="share_no_courses">No courses yet. Add a golf course under \"Courses\" in K-Golf, then share the video again.</string>
+    <string name="open_app">Open K-Golf</string>
+
+    <!-- 라운드 시작 -->
+    <string name="setup_title">Settings &amp; course</string>
+    <string name="back_text">&lt; Back</string>
+    <string name="use_watch_gps">Use watch GPS</string>
+    <string name="use_watch_gps_hint">\u0020(off: phone GPS)</string>
+    <string name="use_google_map">Use Google Maps</string>
+    <string name="use_google_map_hint">\u0020(off: Kakao Map, Korea only)</string>
+    <string name="tap_course_to_start">Tap a course to start the round.</string>
+    <string name="select_no_courses">No courses yet. Add one under \"Courses\" on the home screen.</string>
+
+    <!-- 알림 -->
+    <string name="channel_recording">Round recording</string>
+    <string name="recording_title">Recording round (watch sync)</string>
+    <string name="recording_text">You can change strokes and holes on the watch</string>
+    <string name="channel_watch_battery">Watch battery alerts</string>
+    <string name="channel_watch_battery_text" formatted="false">Alerts you when the watch battery drops below 10% and below 5%</string>
+    <string name="watch_battery_title">Watch battery %1$d%%</string>
+    <string name="watch_battery_critical">The watch may turn off soon. If it does, enter strokes on the phone.</string>
+    <string name="watch_battery_low">The watch battery is low. Charge it soon.</string>
 </resources>

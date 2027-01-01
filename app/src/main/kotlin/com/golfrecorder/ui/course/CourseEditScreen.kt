@@ -48,6 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +61,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.golfrecorder.BuildConfig
+import com.golfrecorder.R
 import com.golfrecorder.data.local.entity.CourseYoutubeLinkEntity
 import com.golfrecorder.data.repository.CourseRepository
 import com.golfrecorder.data.repository.CourseYoutubeLinkRepository
@@ -84,15 +88,6 @@ private const val DEFAULT_HOLE_COUNT = 18
 private const val DEFAULT_PAR = 4
 private val PAR_OPTIONS = listOf(3, 4, 5)
 
-fun difficultyLabel(level: Int): String = when (level) {
-    1 -> "하"
-    2 -> "중하"
-    3 -> "중"
-    4 -> "중상"
-    5 -> "상"
-    else -> ""
-}
-
 /** 시안(CourseEdit.dc.html)의 평점/난이도 한 줄 — 라벨(46dp) + 시각화(별/막대, 남는 폭) + −(44dp) + 값 + +(44dp).
  * 버튼은 최소 터치 영역 44dp를 지킨다(시안의 40dp보다 크게). */
 @Composable
@@ -110,7 +105,7 @@ private fun ScoreInputRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, fontSize = 13.sp, color = GolfTokens.TextSecondary, modifier = Modifier.width(46.dp))
+        Text(label, fontSize = 13.sp, color = GolfTokens.TextSecondary, modifier = Modifier.width(dimensionResource(R.dimen.score_input_label_width)))
         visual()
         OutlinedButton(
             onClick = onDown,
@@ -362,16 +357,16 @@ fun CourseEditScreen(
     if (pendingDeleteCourse) {
         AlertDialog(
             onDismissRequest = { pendingDeleteCourse = false },
-            title = { Text("코스를 삭제할까요?") },
-            text = { Text("\"${viewModel.name}\"을(를) 삭제하면 되돌릴 수 없습니다.") },
+            title = { Text(stringResource(R.string.course_delete_title)) },
+            text = { Text(stringResource(R.string.course_delete_text, viewModel.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDeleteCourse = false
                     viewModel.delete(onBack)
-                }) { Text("삭제") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteCourse = false }) { Text("취소") }
+                TextButton(onClick = { pendingDeleteCourse = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -379,15 +374,14 @@ fun CourseEditScreen(
     courseBlockedFromDelete?.let { roundCount ->
         AlertDialog(
             onDismissRequest = { courseBlockedFromDelete = null },
-            title = { Text("삭제할 수 없습니다") },
+            title = { Text(stringResource(R.string.course_delete_blocked_title)) },
             text = {
                 Text(
-                    "\"${viewModel.name}\"으로 기록된 라운드가 ${roundCount}개 있어 삭제할 수 없습니다. " +
-                        "홈 화면에서 그 라운드들을 먼저 삭제해주세요."
+                    pluralStringResource(R.plurals.course_delete_blocked_text, roundCount, viewModel.name, roundCount),
                 )
             },
             confirmButton = {
-                TextButton(onClick = { courseBlockedFromDelete = null }) { Text("확인") }
+                TextButton(onClick = { courseBlockedFromDelete = null }) { Text(stringResource(R.string.ok)) }
             },
         )
     }
@@ -395,12 +389,12 @@ fun CourseEditScreen(
     pendingDeleteLink?.let { link ->
         AlertDialog(
             onDismissRequest = { pendingDeleteLink = null },
-            title = { Text("링크를 삭제할까요?") },
-            text = { Text("\"${link.title ?: link.url}\"를 삭제하면 되돌릴 수 없습니다.") },
+            title = { Text(stringResource(R.string.link_delete_title)) },
+            text = { Text(stringResource(R.string.link_delete_text, link.title ?: link.url)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.deleteYoutubeLink(link.id); pendingDeleteLink = null }) { Text("삭제") }
+                TextButton(onClick = { viewModel.deleteYoutubeLink(link.id); pendingDeleteLink = null }) { Text(stringResource(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { pendingDeleteLink = null }) { Text("취소") } },
+            dismissButton = { TextButton(onClick = { pendingDeleteLink = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -428,10 +422,10 @@ fun CourseEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isNew) "코스 추가" else "코스 수정", fontWeight = FontWeight.Bold) },
+                title = { Text(if (isNew) stringResource(R.string.course_add) else stringResource(R.string.course_edit), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -441,7 +435,7 @@ fun CourseEditScreen(
                         modifier = Modifier
                             .background(GolfTokens.FieldGreen, RoundedCornerShape(GolfTokens.ChipCorner))
                             .padding(horizontal = 4.dp),
-                    ) { Text("저장") }
+                    ) { Text(stringResource(R.string.save)) }
                     if (!isNew) {
                         TextButton(onClick = {
                             viewModel.checkDeletable { roundCount ->
@@ -452,7 +446,7 @@ fun CourseEditScreen(
                                 }
                             }
                         }) {
-                            Text("삭제", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 },
@@ -464,13 +458,13 @@ fun CourseEditScreen(
                 OutlinedTextField(
                     value = viewModel.name,
                     onValueChange = { viewModel.name = it },
-                    label = { Text("코스 이름") },
+                    label = { Text(stringResource(R.string.course_name)) },
                     isError = viewModel.nameError && viewModel.name.isBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (viewModel.nameError && viewModel.name.isBlank()) {
                     Text(
-                        "코스 이름을 입력하세요.",
+                        stringResource(R.string.course_name_required),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
@@ -489,9 +483,9 @@ fun CourseEditScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("홀별 파", fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
+                        Text(stringResource(R.string.par_by_hole), fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
                         Text(
-                            "총 파 ${viewModel.pars.sum()}",
+                            stringResource(R.string.total_par, viewModel.pars.sum()),
                             color = GolfTokens.CardBackground,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodySmall,
@@ -504,7 +498,7 @@ fun CourseEditScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "OUT 1~9 · 파 ${viewModel.pars.take(9).sum()}",
+                                stringResource(R.string.out_par, viewModel.pars.take(9).sum()),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = GolfTokens.FieldGreen,
@@ -517,7 +511,7 @@ fun CourseEditScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "IN 10~18 · 파 ${viewModel.pars.drop(9).sum()}",
+                                stringResource(R.string.in_par, viewModel.pars.drop(9).sum()),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = GolfTokens.FieldGreen,
@@ -538,10 +532,10 @@ fun CourseEditScreen(
                         .background(GolfTokens.CardBackground, RoundedCornerShape(GolfTokens.CardCorner))
                         .padding(14.dp),
                 ) {
-                    SectionHeader("리뷰 (선택 입력)")
+                    SectionHeader(stringResource(R.string.review_optional))
                     Spacer(Modifier.height(10.dp))
                     ScoreInputRow(
-                        label = "평점",
+                        label = stringResource(R.string.rating),
                         valueText = if (viewModel.rating <= 0f) "-" else "%.1f".format(viewModel.rating),
                         onDown = { viewModel.rating = (viewModel.rating - 0.5f).coerceIn(0f, 5f) },
                         onUp = { viewModel.rating = (viewModel.rating + 0.5f).coerceIn(0f, 5f) },
@@ -552,7 +546,7 @@ fun CourseEditScreen(
                     Spacer(Modifier.height(12.dp))
                     // 난이도는 Int? 컬럼이라 1단위로만 바꾼다(0.5단위는 하지 않기로 했다) — 막대도 칸 단위로 채운다.
                     ScoreInputRow(
-                        label = "난이도",
+                        label = stringResource(R.string.difficulty),
                         valueText = if (viewModel.difficulty <= 0f) "-" else "${viewModel.difficulty.roundToInt()}",
                         onDown = { viewModel.difficulty = (viewModel.difficulty - 1f).coerceIn(0f, 5f) },
                         onUp = { viewModel.difficulty = (viewModel.difficulty + 1f).coerceIn(0f, 5f) },
@@ -565,19 +559,19 @@ fun CourseEditScreen(
                         OutlinedTextField(
                             value = viewModel.region,
                             onValueChange = { viewModel.region = it },
-                            label = { Text("지역") },
+                            label = { Text(stringResource(R.string.region)) },
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedTextField(
                             value = viewModel.distance,
                             onValueChange = { viewModel.distance = it },
-                            label = { Text("거리") },
+                            label = { Text(stringResource(R.string.distance)) },
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedTextField(
                             value = viewModel.travelTime,
                             onValueChange = { viewModel.travelTime = it },
-                            label = { Text("시간") },
+                            label = { Text(stringResource(R.string.travel_time)) },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -585,14 +579,14 @@ fun CourseEditScreen(
                     OutlinedTextField(
                         value = viewModel.oneLineReview,
                         onValueChange = { viewModel.oneLineReview = it },
-                        label = { Text("한줄평") },
+                        label = { Text(stringResource(R.string.one_line_review)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = viewModel.transportInfo,
                         onValueChange = { viewModel.transportInfo = it },
-                        label = { Text("교통 (거리, 경로 등)") },
+                        label = { Text(stringResource(R.string.transport_input)) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -600,7 +594,7 @@ fun CourseEditScreen(
                     OutlinedTextField(
                         value = viewModel.clubhouseInfo,
                         onValueChange = { viewModel.clubhouseInfo = it },
-                        label = { Text("클럽하우스 (외관/내관, 소품 등)") },
+                        label = { Text(stringResource(R.string.clubhouse_input)) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -608,7 +602,7 @@ fun CourseEditScreen(
                     OutlinedTextField(
                         value = viewModel.courseInfo,
                         onValueChange = { viewModel.courseInfo = it },
-                        label = { Text("코스 (티샷, 코스, 그린 등)") },
+                        label = { Text(stringResource(R.string.course_input)) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -617,10 +611,10 @@ fun CourseEditScreen(
                     HorizontalDivider(color = GolfTokens.Divider)
                     Spacer(Modifier.height(16.dp))
                     if (viewModel.existingCourseId == null) {
-                        SectionHeader("유튜브 링크")
+                        SectionHeader(stringResource(R.string.youtube_links))
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "코스를 저장한 후에 유튜브 링크를 추가할 수 있어요.",
+                            stringResource(R.string.youtube_save_first),
                             style = MaterialTheme.typography.bodySmall,
                             color = GolfTokens.TextSecondary,
                         )
@@ -630,12 +624,12 @@ fun CourseEditScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            SectionHeader("유튜브 링크")
-                            TextButton(onClick = { showAddLinkDialog = true }) { Text("링크 추가") }
+                            SectionHeader(stringResource(R.string.youtube_links))
+                            TextButton(onClick = { showAddLinkDialog = true }) { Text(stringResource(R.string.link_add)) }
                         }
                         if (youtubeLinks.isEmpty()) {
                             Text(
-                                "아직 추가한 링크가 없어요.",
+                                stringResource(R.string.links_empty),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = GolfTokens.TextSecondary,
                             )
@@ -643,7 +637,7 @@ fun CourseEditScreen(
                         YoutubeCategory.entries.forEach { category ->
                             val links = youtubeLinks.filter { it.category == category.name }
                             if (links.isNotEmpty()) {
-                                Text(category.displayLabel, style = MaterialTheme.typography.labelMedium, color = GolfTokens.TextPrimary)
+                                Text(stringResource(category.labelRes), style = MaterialTheme.typography.labelMedium, color = GolfTokens.TextPrimary)
                                 links.forEach { link ->
                                     Box(
                                         modifier = Modifier.fillMaxWidth()
@@ -677,7 +671,7 @@ fun CourseEditScreen(
                                         TextButton(
                                             onClick = { pendingDeleteLink = link },
                                             modifier = Modifier.align(Alignment.CenterEnd),
-                                        ) { Text("삭제") }
+                                        ) { Text(stringResource(R.string.delete)) }
                                     }
                                 }
                             }
@@ -697,7 +691,7 @@ internal fun AddYoutubeLinkDialog(
     searchEnabled: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (String, YoutubeCategory, YoutubeSearchResult?) -> Unit,
-    title: String = "유튜브 링크 추가",
+    title: String = stringResource(R.string.youtube_link_add),
     initialUrl: String = "",
     searchResults: List<YoutubeSearchResult> = emptyList(),
     isSearching: Boolean = false,
@@ -718,17 +712,17 @@ internal fun AddYoutubeLinkDialog(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        label = { Text("영상 검색") },
+                        label = { Text(stringResource(R.string.video_search)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     YoutubeCategory.entries.forEach { c ->
-                        FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c.displayLabel) })
+                        FilterChip(selected = category == c, onClick = { category = c }, label = { Text(stringResource(c.labelRes)) })
                     }
                 }
-                val augmentedQuery = listOf(searchQuery.trim(), category.displayLabel)
+                val augmentedQuery = listOf(searchQuery.trim(), stringResource(category.labelRes))
                     .filter { it.isNotBlank() }
                     .joinToString(" ")
                 if (searchEnabled) {
@@ -736,11 +730,11 @@ internal fun AddYoutubeLinkDialog(
                         TextButton(
                             onClick = { onSearch(augmentedQuery) },
                             enabled = searchQuery.isNotBlank(),
-                        ) { Text("검색") }
+                        ) { Text(stringResource(R.string.search)) }
                     }
                 } else if (initialUrl.isEmpty()) {
                     Text(
-                        "유튜브에서 영상을 찾은 뒤 공유 > K-Golf를 누르면 추가할 수 있어요. 주소를 복사해 아래에 붙여 넣어도 돼요.",
+                        stringResource(R.string.youtube_share_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.padding(top = 4.dp),
@@ -754,11 +748,11 @@ internal fun AddYoutubeLinkDialog(
                                 // 열 수 있는 앱이 하나도 없는 기기에서도 죽지 않게 한다.
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, searchUri)) }
                             },
-                        ) { Text("유튜브에서 찾기") }
+                        ) { Text(stringResource(R.string.find_on_youtube)) }
                     }
                 }
                 if (isSearching) {
-                    Text("검색 중...", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.searching), style = MaterialTheme.typography.bodySmall)
                 }
                 searchResults.forEach { result ->
                     val resultUrl = "https://www.youtube.com/watch?v=${result.videoId}"
@@ -793,7 +787,7 @@ internal fun AddYoutubeLinkDialog(
                 }
                 if (searchResults.isNotEmpty()) {
                     Text(
-                        "위 목록에서 선택하거나, 아래에 URL을 직접 입력할 수 있어요.",
+                        stringResource(R.string.search_pick_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.padding(vertical = 4.dp),
@@ -807,7 +801,7 @@ internal fun AddYoutubeLinkDialog(
                             selectedResult = null
                         }
                     },
-                    label = { Text("유튜브 URL") },
+                    label = { Text(stringResource(R.string.youtube_url)) },
                     isError = url.isNotBlank() && !isValidYoutubeUrl(url),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -818,8 +812,8 @@ internal fun AddYoutubeLinkDialog(
             TextButton(
                 onClick = { onConfirm(url.trim(), category, selectedResult) },
                 enabled = isValidYoutubeUrl(url),
-            ) { Text("추가") }
+            ) { Text(stringResource(R.string.add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import com.golfrecorder.ui.theme.GolfTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -91,6 +92,11 @@ private fun AppRoot(container: AppContainer, mapSlotState: MapSlotState) {
     // 인스턴스의 identity로 추적해야 한다(CourseEdit의 key에 이미 identityHashCode를
     // 쓰는 것과 같은 이유). IdentityHashMap으로 인스턴스별 스토어를 구분한다.
     val viewModelStoreOwners = remember { java.util.IdentityHashMap<Screen, ScreenViewModelStoreOwner>() }
+    // 글자 크기나 다크 모드를 바꾸면 액티비티가 새로 만들어지면서 이 맵도 버려진다 — 그때 비우지 않으면 열려 있던
+    // 화면의 ViewModel이 계속 살아남아 위 클래스 설명의 크래시가 다시 날 수 있다.
+    DisposableEffect(Unit) {
+        onDispose { viewModelStoreOwners.values.forEach { it.viewModelStore.clear() } }
+    }
 
     fun push(screen: Screen) {
         backStack.add(screen)

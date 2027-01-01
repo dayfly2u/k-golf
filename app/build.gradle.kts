@@ -119,6 +119,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // 앱 언어를 폰 언어와 다르게 고를 수 있으니 Play가 한 언어만 내려보내지 않게 한다.
+    bundle {
+        language { enableSplit = false }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,7 +59,7 @@ fun WatchParChip(par: Int, designFontPx: Float, scale: WatchScale) {
             .padding(horizontal = scale.dp(10f).coerceAtLeast(6.dp), vertical = 1.dp),
     ) {
         Text(
-            "파 $par",
+            stringResource(R.string.par_value, par),
             color = Color.Black,
             fontSize = scale.sp(designFontPx),
             lineHeight = scale.lineSp(designFontPx),
@@ -72,7 +73,7 @@ fun WatchParChip(par: Int, designFontPx: Float, scale: WatchScale) {
 @Composable
 fun WatchTotalLine(total: Int, labelDesignPx: Float, valueDesignPx: Float, valueMinSp: Float, scale: WatchScale) {
     val text = buildAnnotatedString {
-        append("합계 ")
+        append(stringResource(R.string.total_label))
         withStyle(
             SpanStyle(
                 fontFamily = WatchFonts.Number,
@@ -90,4 +91,11 @@ fun WatchTotalLine(total: Int, labelDesignPx: Float, valueDesignPx: Float, value
         lineHeight = scale.lineSp(valueDesignPx, minSp = valueMinSp),
         maxLines = 1,
     )
+}
+
+/** [HoleSummary]의 등급 글자 — 이름이 없는 점수는 부호 숫자, 아직 안 친 홀은 "-". */
+@Composable
+fun holeGradeText(summary: HoleSummary): String {
+    val scoreToPar = summary.scoreToPar ?: return "-"
+    return holeGradeLabel(scoreToPar)?.let { stringResource(it) } ?: formatTotal(scoreToPar)
 }

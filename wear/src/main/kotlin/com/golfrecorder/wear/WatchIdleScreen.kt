@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,7 @@ fun WatchIdleScreen(isPhoneConnected: Boolean) {
 
         if (!isPhoneConnected) {
             Box(Modifier.align(Alignment.TopCenter).padding(top = scale.dp(46f).coerceAtLeast(22.dp))) {
-                WatchAmberPill("폰 연결 끊김", showWifiOff = true, scale = scale)
+                WatchAmberPill(stringResource(R.string.phone_disconnected), showWifiOff = true, scale = scale)
             }
         }
 
@@ -54,7 +55,7 @@ fun WatchIdleScreen(isPhoneConnected: Boolean) {
                 maxLines = 1,
             )
             Text(
-                "폰에서 라운드를 시작하면\n여기에 홀이 표시돼요",
+                stringResource(R.string.idle_body),
                 color = WatchColors.IdleBody,
                 fontSize = scale.sp(14f, minSp = 11f),
                 lineHeight = scale.sp(14f, minSp = 11f) * 1.5f,
@@ -63,7 +64,7 @@ fun WatchIdleScreen(isPhoneConnected: Boolean) {
         }
 
         Text(
-            "연결되면 자동으로 따라와요",
+            stringResource(R.string.idle_hint),
             modifier = Modifier.align(Alignment.BottomCenter)
                 .padding(bottom = scale.dp(48f).coerceAtLeast(22.dp)),
             color = WatchColors.IdleHint,

@@ -2,4 +2,6 @@
 <resources>
     <!-- 라운드 화면에서 백그라운드 위치("항상 허용")를 물을지 — store 빌드는 false로 덮어쓴다. -->
     <bool name="request_background_location">true</bool>
+    <!-- 카카오맵은 한국만 자세히 나온다 — 한국어(values-ko)에서만 카카오맵이 처음 값이다. -->
+    <bool name="use_google_map_by_default">true</bool>
 </resources>

@@ -1,5 +1,7 @@
 package com.golfrecorder.domain.model
 
+import androidx.annotation.StringRes
+import com.golfrecorder.R
 import com.golfrecorder.wearsync.WearSync
 
 /** 폰이 워치 배터리 보고를 받았을 때 알림을 어떻게 다룰지. */
@@ -21,12 +23,11 @@ fun watchBatteryNoticeAction(previousWarning: Int, warning: Int): WatchBatteryNo
     else -> WatchBatteryNoticeAction.UPDATE
 }
 
-fun watchBatteryNoticeTitle(level: Int): String = "와치 배터리 ${level}%"
-
 /** 5% 미만이면 곧 꺼질 수 있다는 것과 꺼진 뒤 할 일을, 10% 미만이면 충전을 안내한다. */
-fun watchBatteryNoticeBody(warning: Int): String =
+@StringRes
+fun watchBatteryNoticeBody(warning: Int): Int =
     if (warning >= WearSync.BATTERY_WARNING_CRITICAL) {
-        "곧 꺼질 수 있어요. 꺼지면 폰 화면에서 타수를 입력하세요."
+        R.string.watch_battery_critical
     } else {
-        "배터리가 부족해요. 충전이 필요해요."
+        R.string.watch_battery_low
     }

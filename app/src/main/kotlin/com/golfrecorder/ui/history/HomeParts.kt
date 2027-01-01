@@ -29,12 +29,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.golfrecorder.R
 import com.golfrecorder.data.local.dto.RoundSummary
 import com.golfrecorder.domain.model.DriverDistanceStats
 import com.golfrecorder.domain.model.HoleResult
@@ -85,7 +88,7 @@ private fun YearChipRow(years: List<Int>, selectedYear: Int?, onSelect: (Int?) -
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        YearChip("전체", selected = selectedYear == null) { onSelect(null) }
+        YearChip(stringResource(R.string.filter_all), selected = selectedYear == null) { onSelect(null) }
         years.forEach { year -> YearChip("$year", selected = selectedYear == year) { onSelect(year) } }
     }
 }
@@ -140,8 +143,8 @@ internal fun YearDividerRow(year: Int, roundCount: Int, avgTotalStrokes: Double?
         HorizontalDivider(modifier = Modifier.weight(1f), thickness = 1.dp, color = GolfTokens.Border)
         Text(
             buildString {
-                append("${roundCount}회")
-                if (avgTotalStrokes != null) append(" · 평균 ${"%.1f".format(avgTotalStrokes)}")
+                append(pluralStringResource(R.plurals.round_count, roundCount, roundCount))
+                if (avgTotalStrokes != null) append(stringResource(R.string.year_avg_suffix, "%.1f".format(avgTotalStrokes)))
             },
             fontSize = 12.sp,
             color = GolfTokens.TextSecondary,
@@ -203,7 +206,7 @@ internal fun HomeHeader(
                     modifier = Modifier.size(16.dp),
                     tint = GolfTokens.CardBackground,
                 )
-                Text("코스 관리", color = GolfTokens.CardBackground, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.courses_title), color = GolfTokens.CardBackground, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
         if (hasYearFilter(years)) {
@@ -212,10 +215,10 @@ internal fun HomeHeader(
         if (showSummary) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeaderStat("평균 스코어", aggregates?.let { "%.1f".format(it.avgTotalStrokes) } ?: "-")
-                    HeaderStat("베스트스코어", aggregates?.let { "${it.bestTotalStrokes}" } ?: "-")
+                    HeaderStat(stringResource(R.string.avg_score), aggregates?.let { "%.1f".format(it.avgTotalStrokes) } ?: "-")
+                    HeaderStat(stringResource(R.string.best_score), aggregates?.let { "${it.bestTotalStrokes}" } ?: "-")
                     // 추정 핸디캡(computeEstimatedHandicap) — 18홀 끝난 라운드가 3개 미만이면 "-".
-                    HeaderStat("핸디캡(추정)", handicap?.let { formatHandicap(it) } ?: "-")
+                    HeaderStat(stringResource(R.string.handicap_estimated), handicap?.let { formatHandicap(it) } ?: "-")
                 }
                 TrendButton(onClick = onOpenTrend)
             }
@@ -237,7 +240,7 @@ private fun TrendButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            "최근 ${TREND_ROUND_COUNT}경기 추이 ›",
+            stringResource(R.string.trend_button, TREND_ROUND_COUNT),
             color = GolfTokens.CardBackground,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -285,9 +288,9 @@ internal fun RoundSortToggle(
 ) {
     SortToggle(
         options = listOf(
-            RoundSortMode.RECENT to "최신순",
-            RoundSortMode.SCORE to "점수순",
-            RoundSortMode.COURSE to "코스순",
+            RoundSortMode.RECENT to stringResource(R.string.sort_latest),
+            RoundSortMode.SCORE to stringResource(R.string.sort_score),
+            RoundSortMode.COURSE to stringResource(R.string.sort_course),
         ),
         selected = selected,
         onSelect = onSelect,
@@ -332,7 +335,7 @@ internal fun RoundCardDetails(
     ) {
         HorizontalDivider(color = GolfTokens.Divider)
         val infoLine = listOfNotNull(
-            round.price?.let { "${priceFormat.format(it)}원" },
+            round.price?.let { stringResource(R.string.price_format, priceFormat.format(it)) },
             round.companions?.takeIf { it.isNotBlank() },
         ).joinToString(" | ")
         if (infoLine.isNotBlank()) {
@@ -344,9 +347,9 @@ internal fun RoundCardDetails(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatTile("$girPercent%", "GIR")
                 // 결과 화면의 "홀당 퍼팅"과 같은 값(총 퍼팅 / 기록된 홀 수).
-                StatTile("%.1f".format(holeResults.sumOf { it.strokesPutt }.toDouble() / total), "홀당 퍼팅")
-                StatTile(driverStats.avgMeters?.let { "${it.roundToInt()}m" } ?: "-", "드라이버")
-                StatTile("$penaltyCount", "벌타")
+                StatTile("%.1f".format(holeResults.sumOf { it.strokesPutt }.toDouble() / total), stringResource(R.string.putts_per_hole_short))
+                StatTile(driverStats.avgMeters?.let { "${it.roundToInt()}m" } ?: "-", stringResource(R.string.home_driver))
+                StatTile("$penaltyCount", stringResource(R.string.penalties))
             }
         }
         val review = round.review?.trim()?.takeIf { it.isNotEmpty() }
@@ -369,11 +372,11 @@ internal fun RoundCardDetails(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(14.dp), tint = GolfTokens.FieldGreen)
-                Text("리뷰 남기기", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.FieldGreen)
+                Text(stringResource(R.string.add_review), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.FieldGreen)
             }
         }
         Text(
-            "상세 결과 보기 ›",
+            stringResource(R.string.see_full_results),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = GolfTokens.FieldGreen,

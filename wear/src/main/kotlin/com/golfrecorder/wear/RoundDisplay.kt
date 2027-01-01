@@ -1,25 +1,28 @@
 package com.golfrecorder.wear
 
-/** 이 홀 결과 이름 — 시안(WatchPlay.dc.html)의 names 표와 같다. 표에 없는 값은 부호 숫자. */
-fun holeGradeName(scoreToPar: Int): String = when (scoreToPar) {
-    -3 -> "앨버트로스"
-    -2 -> "이글"
-    -1 -> "버디"
-    0 -> "파"
-    1 -> "보기"
-    2 -> "더블"
-    3 -> "트리플"
-    else -> formatTotal(scoreToPar)
+import androidx.annotation.StringRes
+
+/** 이 홀 결과 이름 — 시안(WatchPlay.dc.html)의 names 표와 같다. 표에 없는 값은 null(화면에는 부호 숫자로 보인다). */
+@StringRes
+fun holeGradeLabel(scoreToPar: Int): Int? = when (scoreToPar) {
+    -3 -> R.string.grade_albatross
+    -2 -> R.string.grade_eagle
+    -1 -> R.string.grade_birdie
+    0 -> R.string.grade_par
+    1 -> R.string.grade_bogey
+    2 -> R.string.grade_double
+    3 -> R.string.grade_triple
+    else -> null
 }
 
 /** 합계 표기: 양수 `+5`, 0은 `0`, 음수 `-2` (폰의 "E"와 다름 — 시안 로직). */
 fun formatTotal(scoreToPar: Int): String = if (scoreToPar > 0) "+$scoreToPar" else "$scoreToPar"
 
-/** "이 홀 {strokes}타 · {gradeName}" 줄. 타수가 0이면 등급은 "-". */
-data class HoleSummary(val strokes: Int, val gradeName: String)
+/** "이 홀 {strokes}타 · {등급}" 줄. 타수가 0이면 [scoreToPar]는 null(등급 자리에 "-"). 등급 글자는 [holeGradeText]. */
+data class HoleSummary(val strokes: Int, val scoreToPar: Int?)
 
 fun holeSummary(strokes: Int, par: Int): HoleSummary =
-    HoleSummary(strokes, if (strokes > 0) holeGradeName(strokes - par) else "-")
+    HoleSummary(strokes, if (strokes > 0) strokes - par else null)
 
 /** 이 홀 총타수 = 그린까지 + 숏게임 + 퍼팅. */
 fun holeStrokes(state: RoundUiState): Int = state.strokesToGreen + state.strokesShortGame + state.strokesPutt
@@ -62,7 +65,8 @@ fun statusBadge(isPhoneConnected: Boolean, showGpsFailure: Boolean): StatusBadge
 
 enum class HoleMoveDirection { NEXT, PREVIOUS }
 
-fun holeMoveCaption(direction: HoleMoveDirection): String = when (direction) {
-    HoleMoveDirection.NEXT -> "다음 홀로 이동"
-    HoleMoveDirection.PREVIOUS -> "이전 홀로 이동"
+@StringRes
+fun holeMoveCaption(direction: HoleMoveDirection): Int = when (direction) {
+    HoleMoveDirection.NEXT -> R.string.moving_to_next
+    HoleMoveDirection.PREVIOUS -> R.string.moving_to_previous
 }

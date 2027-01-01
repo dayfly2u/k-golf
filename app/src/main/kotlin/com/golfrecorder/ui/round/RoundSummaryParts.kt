@@ -36,10 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.golfrecorder.R
 import com.golfrecorder.domain.model.HoleResult
 import com.golfrecorder.domain.model.holeScoreTier
 import com.golfrecorder.domain.model.scoreTierLabel
@@ -69,8 +73,8 @@ internal fun HoleResultRatioCard(holeResults: List<HoleResult>, modifier: Modifi
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text("홀 결과 비율", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
-            Text("${total}홀 기준", fontSize = 12.sp, color = GolfTokens.TextSecondary)
+            Text(stringResource(R.string.hole_results), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
+            Text(pluralStringResource(R.plurals.hole_results_basis, total, total), fontSize = 12.sp, color = GolfTokens.TextSecondary)
         }
         Spacer(Modifier.height(10.dp))
         Row(
@@ -115,7 +119,7 @@ internal fun HoleResultRatioCard(holeResults: List<HoleResult>, modifier: Modifi
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        "${scoreTierLabel(tier)} ${tierCounts[tier] ?: 0}",
+                        "${stringResource(scoreTierLabel(tier))} ${tierCounts[tier] ?: 0}",
                         fontSize = 12.sp,
                         color = GolfTokens.TextPrimary,
                     )
@@ -128,7 +132,7 @@ internal fun HoleResultRatioCard(holeResults: List<HoleResult>, modifier: Modifi
 private val CELL_SHAPE = RoundedCornerShape(7.dp)
 private const val SLOTS_PER_HALF = 9
 
-/** 라벨 칸(34dp) + 9개 홀 칸 + 합계 칸(34dp) 한 줄. [cell]은 0..8번째 칸을 그린다. */
+/** 라벨 칸(한국어 34dp) + 9개 홀 칸 + 합계 칸(34dp) 한 줄. [cell]은 0..8번째 칸을 그린다. */
 @Composable
 private fun CardGridRow(
     label: @Composable () -> Unit,
@@ -136,7 +140,7 @@ private fun CardGridRow(
     cell: @Composable (Int) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(34.dp), contentAlignment = Alignment.CenterStart) { label() }
+        Box(Modifier.width(dimensionResource(R.dimen.scorecard_label_width)), contentAlignment = Alignment.CenterStart) { label() }
         repeat(SLOTS_PER_HALF) { index ->
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { cell(index) }
         }
@@ -184,17 +188,17 @@ private fun ScoreCardHalf(
     Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.padding(vertical = 3.dp)) {
         CardGridRow(
             label = { SmallGridText(name, 11) },
-            trailing = { SmallGridText("합", 11) },
+            trailing = { SmallGridText(stringResource(R.string.scorecard_total), 11) },
             cell = { index -> holes.getOrNull(index)?.let { SmallGridText("${it.holeNumber}", 11) } },
         )
         CardGridRow(
-            label = { SmallGridText("파") },
+            label = { SmallGridText(stringResource(R.string.par)) },
             trailing = { SmallGridText("${holes.sumOf { it.par }}") },
             cell = { index -> holes.getOrNull(index)?.let { SmallGridText("${it.par}") } },
         )
         CardGridRow(
             label = {
-                Text("타수", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextPrimary)
+                Text(stringResource(R.string.scorecard_strokes), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextPrimary)
             },
             trailing = {
                 Text(
@@ -234,7 +238,7 @@ internal fun ScoreCardGrid(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text("스코어카드", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
+            Text(stringResource(R.string.scorecard), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
             setupNote?.let { note ->
                 Text(note, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextSecondary)
             }
@@ -246,7 +250,7 @@ internal fun ScoreCardGrid(
         if (enabled) {
             Spacer(Modifier.height(6.dp))
             Text(
-                "* 각 홀을 누르면 홀 상세정보와 각 샷의 거리가 나옵니다",
+                stringResource(R.string.scorecard_note),
                 fontSize = 11.sp,
                 color = GolfTokens.TextSecondary,
             )
@@ -259,7 +263,7 @@ private val reviewPriceFormat = NumberFormat.getNumberInstance(Locale.KOREA)
 @Composable
 private fun ReviewInfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-        Text(label, fontSize = 12.sp, color = GolfTokens.TextSecondary, modifier = Modifier.width(72.dp))
+        Text(label, fontSize = 12.sp, color = GolfTokens.TextSecondary, modifier = Modifier.width(dimensionResource(R.dimen.review_label_width)))
         Text(value, fontSize = 14.sp, color = GolfTokens.TextPrimary, modifier = Modifier.weight(1f))
     }
 }
@@ -269,22 +273,22 @@ private fun ReviewInfoRow(label: String, value: String) {
  * 바로 갱신된다). */
 @Composable
 internal fun ReviewCard(price: String, companions: String, review: String, modifier: Modifier = Modifier) {
-    val priceText = price.trim().toIntOrNull()?.let { "${reviewPriceFormat.format(it)}원" }
+    val priceText = price.trim().toIntOrNull()?.let { stringResource(R.string.price_format, reviewPriceFormat.format(it)) }
     val companionsText = companions.trim().takeIf { it.isNotEmpty() }
     val reviewText = review.trim().takeIf { it.isNotEmpty() }
     GolfCard(modifier = modifier) {
-        Text("라운딩 리뷰", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
+        Text(stringResource(R.string.round_review), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GolfTokens.TextPrimary)
         Spacer(Modifier.height(6.dp))
         if (priceText == null && companionsText == null && reviewText == null) {
             Text(
-                "작성된 리뷰가 없습니다. 아래 \"리뷰 쓰기\"에서 남길 수 있어요.",
+                stringResource(R.string.round_review_empty),
                 fontSize = 12.sp,
                 color = GolfTokens.TextSecondary,
             )
             return@GolfCard
         }
-        priceText?.let { ReviewInfoRow("라운딩 가격", it) }
-        companionsText?.let { ReviewInfoRow("동반자", it) }
+        priceText?.let { ReviewInfoRow(stringResource(R.string.round_cost), it) }
+        companionsText?.let { ReviewInfoRow(stringResource(R.string.companions), it) }
         if (reviewText != null) {
             if (priceText != null || companionsText != null) {
                 Spacer(Modifier.height(6.dp))
@@ -310,13 +314,13 @@ internal fun ReviewDialog(
     var review by remember { mutableStateOf(initialReview) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("라운딩 리뷰 (선택 입력)") },
+        title = { Text(stringResource(R.string.round_review_optional)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = price,
                     onValueChange = { price = it },
-                    label = { Text("라운딩 가격 (원)") },
+                    label = { Text(stringResource(R.string.round_cost_input)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -324,20 +328,20 @@ internal fun ReviewDialog(
                 OutlinedTextField(
                     value = companions,
                     onValueChange = { companions = it },
-                    label = { Text("동반자") },
+                    label = { Text(stringResource(R.string.companions)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = review,
                     onValueChange = { review = it },
-                    label = { Text("라운딩 리뷰") },
+                    label = { Text(stringResource(R.string.round_review)) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(price, companions, review) }) { Text("저장") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+        confirmButton = { TextButton(onClick = { onSave(price, companions, review) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

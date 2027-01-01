@@ -1,3 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">K-Golf Watch</string>
+    <!-- 기본값은 영어, 한국어는 values-ko/strings.xml. 두 파일의 이름과 인자(%1$s 등)는 항상 같아야 한다(StringResourcesTest). -->
+    <string name="app_name" translatable="false">K-Golf Watch</string>
+
+    <!-- 홀 결과 -->
+    <string name="grade_albatross">Albatross</string>
+    <string name="grade_eagle">Eagle</string>
+    <string name="grade_birdie">Birdie</string>
+    <string name="grade_par">Par</string>
+    <string name="grade_bogey">Bogey</string>
+    <string name="grade_double">Double</string>
+    <string name="grade_triple">Triple</string>
+    <string name="par_value">Par %1$d</string>
+    <string name="total_label">Total\u0020</string>
+    <string name="previous_hole_label">Hole %1$d:\u0020</string>
+    <string name="previous_hole_result">%1$d · %2$s</string>
+
+    <!-- 홀 기록 맨 아래 한 줄: [앞][타수][뒤][합계] — 타수와 합계 숫자는 글꼴이 달라 따로 붙인다. 영어는 둥근 화면에 들어가게 "이 홀"을 뺀다. -->
+    <string name="this_hole_before">\</string>
+    <string name="this_hole_after">\u0020· %1$s\u0020</string>
+    <string name="this_hole_total">· Total\u0020</string>
+
+    <!-- 홀 기록 -->
+    <string name="to_green">To green</string>
+    <string name="short_game">Short game</string>
+    <string name="putts">Putts</string>
+    <string name="decrease">%1$s: minus one</string>
+    <string name="increase">%1$s: plus one</string>
+    <string name="previous_hole">Previous hole</string>
+    <string name="next_hole">Next hole</string>
+    <string name="moving_to_next">Next hole</string>
+    <string name="moving_to_previous">Previous hole</string>
+
+    <!-- 연결과 대기 화면 -->
+    <string name="phone_connected">Phone connected</string>
+    <string name="phone_disconnected">Disconnected</string>
+    <string name="no_gps_signal">No GPS signal</string>
+    <string name="idle_body">Start a round on your phone\nto see the hole here</string>
+    <string name="idle_hint">Connects automatically</string>
+
+    <!-- 배터리 -->
+    <string name="battery_percent">Battery %1$d%%</string>
+    <string name="watch_battery">Watch battery</string>
+    <string name="battery_critical">May turn off soon</string>
+    <string name="battery_low">Charge it soon</string>
+    <string name="battery_critical_hint">If so, use your phone</string>
+    <string name="tap_to_close">Tap to close</string>
+
+    <!-- 알림 -->
+    <string name="channel_location">Round location</string>
+    <string name="location_title">Tracking round location</string>
 </resources>

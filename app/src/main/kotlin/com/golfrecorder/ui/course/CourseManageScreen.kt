@@ -42,6 +42,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.golfrecorder.R
 import com.golfrecorder.data.local.entity.CourseEntity
 import com.golfrecorder.data.local.entity.CourseYoutubeLinkEntity
 import com.golfrecorder.data.repository.CourseRepository
@@ -139,15 +142,15 @@ fun CourseManageScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("코스 관리", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.courses_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     Text(
-                        "${displayCourses.size}개 코스",
+                        pluralStringResource(R.plurals.course_count, displayCourses.size, displayCourses.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = GolfTokens.TextSecondary,
                         modifier = Modifier.padding(end = 12.dp),
@@ -158,10 +161,10 @@ fun CourseManageScreen(
     ) { padding ->
         if (displayCourses.isEmpty()) {
             Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-                Text("등록된 코스가 없습니다. 아래 버튼을 눌러 추가하세요.", color = GolfTokens.TextPrimary)
+                Text(stringResource(R.string.course_list_empty), color = GolfTokens.TextPrimary)
                 Spacer(Modifier.height(16.dp))
                 PrimaryCtaButton(
-                    text = "새 코스 추가",
+                    text = stringResource(R.string.course_add_new),
                     onClick = onAddCourse,
                     modifier = Modifier.height(GolfTokens.PrimaryButtonHeight),
                 )
@@ -175,18 +178,18 @@ fun CourseManageScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("코스 정렬", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextPrimary)
+                    Text(stringResource(R.string.course_sort), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GolfTokens.TextPrimary)
                     SortToggle(
-                        options = listOf(CourseSortMode.MANUAL to "내 순서", CourseSortMode.RATING to "별점순"),
+                        options = listOf(CourseSortMode.MANUAL to stringResource(R.string.course_sort_manual), CourseSortMode.RATING to stringResource(R.string.course_sort_rating)),
                         selected = sortMode,
                         onSelect = viewModel::setSortMode,
                     )
                 }
                 Text(
                     if (manualOrder) {
-                        "코스를 누르면 상세 리뷰가 펼쳐져요. ≡를 잡고 끌어 순서를 바꿀 수 있어요."
+                        stringResource(R.string.course_hint_manual)
                     } else {
-                        "별점이 높은 코스부터 보여요. 별점이 같으면 내 순서대로예요. 순서를 직접 바꾸려면 '내 순서'를 눌러요."
+                        stringResource(R.string.course_hint_rating)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = GolfTokens.TextSecondary,
@@ -223,7 +226,7 @@ fun CourseManageScreen(
                                         if (manualOrder) {
                                             Icon(
                                                 Icons.Filled.Menu,
-                                                contentDescription = "끌어서 순서 변경",
+                                                contentDescription = stringResource(R.string.drag_to_reorder),
                                                 // 뒤에 붙은 padding까지 터치 영역이다 — 아이콘(24dp)만으로는 잡기 어려워 위아래로 넓혔다.
                                                 modifier = Modifier.dragHandle(index, dragState).padding(top = 10.dp, bottom = 10.dp, end = 12.dp),
                                                 tint = GolfTokens.TextSecondary,
@@ -241,8 +244,10 @@ fun CourseManageScreen(
                                                 Text(infoLine, style = MaterialTheme.typography.bodySmall, color = GolfTokens.TextSecondary)
                                             }
                                             if (!course.oneLineReview.isNullOrBlank()) {
+                                                // 한국어는 30자마다 줄을 바꾸고, 영어는 단어 중간이 잘리지 않게 자동 줄바꿈에 맡긴다.
+                                                val koreanText = stringResource(R.string.resource_locale) == "ko"
                                                 Text(
-                                                    course.oneLineReview.chunked(30).joinToString("\n"),
+                                                    if (koreanText) course.oneLineReview.chunked(30).joinToString("\n") else course.oneLineReview,
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = GolfTokens.TextSecondary,
                                                 )
@@ -251,7 +256,7 @@ fun CourseManageScreen(
                                     }
                                     Icon(
                                         Icons.Filled.Edit,
-                                        contentDescription = "코스 수정",
+                                        contentDescription = stringResource(R.string.course_edit),
                                         tint = GolfTokens.TextSecondary,
                                         modifier = Modifier
                                             .clickable { onEditCourse(course.id) }
@@ -265,21 +270,21 @@ fun CourseManageScreen(
                                             !course.courseInfo.isNullOrBlank()
                                         if (!hasDetail) {
                                             Text(
-                                                "입력된 리뷰 상세 정보가 없습니다. 수정 아이콘에서 추가할 수 있습니다.",
+                                                stringResource(R.string.course_no_detail),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = GolfTokens.TextSecondary,
                                             )
                                         } else {
                                             course.transportInfo?.takeIf { it.isNotBlank() }?.let {
-                                                ReviewSection("교통", it)
+                                                ReviewSection(stringResource(R.string.section_transport), it)
                                                 Spacer(Modifier.height(8.dp))
                                             }
                                             course.clubhouseInfo?.takeIf { it.isNotBlank() }?.let {
-                                                ReviewSection("클럽하우스", it)
+                                                ReviewSection(stringResource(R.string.section_clubhouse), it)
                                                 Spacer(Modifier.height(8.dp))
                                             }
                                             course.courseInfo?.takeIf { it.isNotBlank() }?.let {
-                                                ReviewSection("코스", it)
+                                                ReviewSection(stringResource(R.string.section_course), it)
                                             }
                                         }
 
@@ -288,7 +293,7 @@ fun CourseManageScreen(
                                         if (youtubeLinks.isNotEmpty()) {
                                             Spacer(Modifier.height(8.dp))
                                             Text(
-                                                "유튜브 링크",
+                                                stringResource(R.string.youtube_links),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = GolfTokens.FieldGreen,
@@ -348,7 +353,7 @@ fun CourseManageScreen(
                 }
             }
             PrimaryCtaButton(
-                text = "새 코스 추가",
+                text = stringResource(R.string.course_add_new),
                 onClick = onAddCourse,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

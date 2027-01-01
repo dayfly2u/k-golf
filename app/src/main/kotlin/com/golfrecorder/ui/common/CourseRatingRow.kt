@@ -10,11 +10,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.golfrecorder.R
 import com.golfrecorder.ui.theme.GolfTokens
 
 /** 코스의 평점/난이도 표시 — 코스 관리와 코스 선택 화면이 같은 모양을 쓴다. 평점은 노란 별 + 숫자,
@@ -42,7 +44,7 @@ fun CourseRatingRow(rating: Double?, difficulty: Int?, modifier: Modifier = Modi
         }
         if (difficulty != null) {
             Text(
-                "난이도 $difficulty",
+                stringResource(R.string.difficulty_value, difficulty),
                 color = GolfTokens.ObText,
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodySmall,

@@ -142,3 +142,7 @@ adb -s <기기 시리얼> install -r app/build/outputs/apk/mine/debug/app-mine-d
 ./gradlew.bat :app:bundleStoreRelease :wear:bundleStoreRelease
 # app/build/outputs/bundle/storeRelease/app-store-release.aab, wear/build/outputs/bundle/storeRelease/wear-store-release.aab
 ```
+
+### 화면 문구 (한국어·영어)
+
+화면 문구는 코드에 직접 쓰지 않고 `res/values/strings.xml`(영어, 기본값)과 `res/values-ko/strings.xml`(한국어)에 같은 이름으로 넣는다(`app/`, `wear/` 각각). 폰 언어가 한국어면 한국어, 그 외에는 영어로 나온다. 한쪽에만 넣거나 코드에 한국어를 직접 쓰면 `StringResourcesTest`가 실패한다.

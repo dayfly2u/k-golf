@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,7 @@ fun WatchBatteryAlertScreen(percent: Int, warning: Int, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(scale.dp(4f).coerceAtLeast(2.dp)),
         ) {
             Text(
-                "와치 배터리",
+                stringResource(R.string.watch_battery),
                 color = WatchColors.Label,
                 fontSize = scale.sp(12f),
                 lineHeight = scale.lineSp(12f),
@@ -60,7 +61,7 @@ fun WatchBatteryAlertScreen(percent: Int, warning: Int, onDismiss: () -> Unit) {
                 maxLines = 1,
             )
             Text(
-                if (critical) "곧 꺼질 수 있어요" else "충전이 필요해요",
+                if (critical) stringResource(R.string.battery_critical) else stringResource(R.string.battery_low),
                 color = WatchColors.White,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = scale.sp(14f, minSp = 11f),
@@ -69,7 +70,7 @@ fun WatchBatteryAlertScreen(percent: Int, warning: Int, onDismiss: () -> Unit) {
             )
             if (critical) {
                 Text(
-                    "꺼지면 폰으로 입력하세요",
+                    stringResource(R.string.battery_critical_hint),
                     color = WatchColors.Label,
                     fontSize = scale.sp(12f),
                     lineHeight = scale.lineSp(12f),
@@ -79,7 +80,7 @@ fun WatchBatteryAlertScreen(percent: Int, warning: Int, onDismiss: () -> Unit) {
         }
 
         Text(
-            "화면을 누르면 닫혀요",
+            stringResource(R.string.tap_to_close),
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = scale.dp(48f).coerceAtLeast(22.dp)),
             color = WatchColors.IdleHint,
             fontSize = scale.sp(11f),

@@ -1,5 +1,8 @@
 package com.golfrecorder.domain.model
 
+import androidx.annotation.StringRes
+import com.golfrecorder.R
+
 /** 파 대비 점수를 "+3"/"E"/"-2" 형식으로. 결과 화면 스코어카드와 홀 기록 화면의
  * "현재 스코어"가 같은 포맷을 쓴다. */
 fun formatToPar(scoreToPar: Int): String = when {
@@ -21,12 +24,13 @@ fun holeScoreTier(scoreToPar: Int): Int = when {
 
 /** [holeScoreTier] 구간(0~4)의 이름 — 결과 화면 홀 결과 비율 범례용. 인덱스 계산 대신 이 함수로
  * 찾는다(목록 인덱스를 잘못 계산해 범례가 크래시한 적이 있다). */
-fun scoreTierLabel(tier: Int): String = when (tier) {
-    0 -> "버디 이하"
-    1 -> "파"
-    2 -> "보기"
-    3 -> "더블"
-    else -> "트리플+"
+@StringRes
+fun scoreTierLabel(tier: Int): Int = when (tier) {
+    0 -> R.string.score_birdie_or_better
+    1 -> R.string.par
+    2 -> R.string.score_bogey
+    3 -> R.string.score_double
+    else -> R.string.score_triple_plus
 }
 
 /** 라운드 총타수를 점수 레벨 구간으로(홈 배지): 82 미만=0(언더를 뜻하는, 홀 점수의 버디 이하와 같은 금색),
@@ -41,12 +45,10 @@ fun strokeScoreTier(strokes: Int): Int? = when {
     else -> null
 }
 
-/** 스코어 대 파 결과를 다섯 구간 이름으로 — 결과 화면 홀 결과 비율 막대(4.2)와
- * 홀 기록 화면의 "다음 홀" 버튼 서브텍스트(4.5)가 같은 구간 이름을 쓴다. */
-fun scoreGradeLabel(scoreToPar: Int): String = when {
-    scoreToPar <= -1 -> "버디 이하"
-    scoreToPar == 0 -> "파"
-    scoreToPar == 1 -> "보기"
-    scoreToPar == 2 -> "더블"
-    else -> "트리플+"
+/** 홀 하나의 파 대비 결과 이름 — 구간은 결과 화면 홀 결과 비율([scoreTierLabel])과 같다. 버디 이하만 따로 두는 건
+ * 영어 "Birdie or better"가 좁은 자리(다음 홀 버튼, 홀 리뷰 헤더)에 안 들어가서다(한국어는 두 문구가 같다). */
+@StringRes
+fun scoreGradeLabel(scoreToPar: Int): Int {
+    val tier = holeScoreTier(scoreToPar)
+    return if (tier == 0) R.string.score_under_par else scoreTierLabel(tier)
 }

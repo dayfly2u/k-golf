@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +48,7 @@ fun WatchHoleScreen(
         WatchRing(ringSegments(state.holeCount, state.holeNumber), Modifier.fillMaxSize())
 
         Text(
-            holeMoveCaption(direction),
+            stringResource(holeMoveCaption(direction)),
             modifier = Modifier.align(Alignment.TopCenter).padding(top = scale.dp(52f).coerceAtLeast(26.dp)),
             color = WatchColors.Label,
             fontSize = scale.sp(12f),
@@ -85,7 +86,7 @@ fun WatchHoleScreen(
             onClick = { onMove(HoleMoveDirection.PREVIOUS) },
             size = scale.touch(56f, minDp = 40f),
             background = WatchColors.ButtonDark,
-            description = "이전 홀",
+            description = stringResource(R.string.previous_hole),
             modifier = Modifier.align(Alignment.CenterStart).padding(start = scale.dp(26f).coerceAtLeast(12.dp)),
             enabled = state.holeNumber > 1,
         ) { WatchChevron(pointsRight = false, color = WatchColors.White, iconSize = scale.dp(22f).coerceAtLeast(16.dp)) }
@@ -93,7 +94,7 @@ fun WatchHoleScreen(
             onClick = { onMove(HoleMoveDirection.NEXT) },
             size = scale.touch(56f, minDp = 40f),
             background = WatchColors.Accent,
-            description = "다음 홀",
+            description = stringResource(R.string.next_hole),
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = scale.dp(26f).coerceAtLeast(12.dp)),
             enabled = state.holeNumber < state.holeCount,
         ) { WatchChevron(pointsRight = true, color = WatchColors.White, iconSize = scale.dp(22f).coerceAtLeast(16.dp)) }
@@ -107,9 +108,9 @@ fun WatchHoleScreen(
                 val summary = holeSummary(previous.strokes, previous.par)
                 Text(
                     buildAnnotatedString {
-                        append("${state.holeNumber - 1}번 홀 ")
+                        append(stringResource(R.string.previous_hole_label, state.holeNumber - 1))
                         withStyle(SpanStyle(color = WatchColors.White, fontWeight = FontWeight.SemiBold)) {
-                            append("${summary.strokes}타 · ${summary.gradeName}")
+                            append(stringResource(R.string.previous_hole_result, summary.strokes, holeGradeText(summary)))
                         }
                     },
                     color = WatchColors.Label,

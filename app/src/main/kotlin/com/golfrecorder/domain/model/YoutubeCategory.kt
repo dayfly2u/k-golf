@@ -1,6 +1,9 @@
 package com.golfrecorder.domain.model
 
-enum class YoutubeCategory(val displayLabel: String) {
-    ROUND("라운딩"),
-    COURSE("코스"),
+import androidx.annotation.StringRes
+import com.golfrecorder.R
+
+enum class YoutubeCategory(@param:StringRes val labelRes: Int) {
+    ROUND(R.string.category_round),
+    COURSE(R.string.category_course),
 }

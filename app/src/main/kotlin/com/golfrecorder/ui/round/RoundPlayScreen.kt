@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -58,6 +59,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -435,11 +438,10 @@ fun RoundPlayScreen(
     if (showLocationNotice) {
         AlertDialog(
             onDismissRequest = { showLocationNotice = false },
-            title = { Text("위치 권한 안내") },
+            title = { Text(stringResource(R.string.location_notice_title)) },
             text = {
                 Text(
-                    "샷 위치와 그린까지 거리를 재려고 위치를 사용해요. " +
-                        "라운딩을 기록하는 동안에는 화면이 꺼져도 계속 사용해요.",
+                    stringResource(R.string.location_notice_text),
                 )
             },
             confirmButton = {
@@ -448,7 +450,7 @@ fun RoundPlayScreen(
                         showLocationNotice = false
                         requestLocationPermission()
                     },
-                ) { Text("확인") }
+                ) { Text(stringResource(R.string.ok)) }
             },
         )
     }
@@ -522,7 +524,7 @@ fun RoundPlayScreen(
                     } else {
                         // 위치가 없으면 아무 피드백 없이 그냥 무시돼서 버튼이 안 눌린 것처럼
                         // 보이는 문제가 있었다 — 최소한 왜 안 올라갔는지는 알려준다.
-                        Toast.makeText(context, "위치를 가져오지 못해 타수가 기록되지 않았습니다", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.stroke_no_location), Toast.LENGTH_SHORT).show()
                     }
                 } else if (newValue < oldValue) {
                     viewModel.removeShot(holeNumber, phase, oldValue)
@@ -546,7 +548,7 @@ fun RoundPlayScreen(
                 val loc = lastShotLocation
                     ?: if (hasLocationPermission) LocationTracker.latestLocation(context) else null
                 if (loc == null) {
-                    Toast.makeText(context, "위치를 가져오지 못해 벌타가 기록되지 않았습니다", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.penalty_no_location), Toast.LENGTH_SHORT).show()
                 }
                 viewModel.addPenalty(holeNumber, phase, type, strokeCount, loc?.lat, loc?.lng) {
                     RoundRecordingService.refreshState(context)
@@ -589,7 +591,7 @@ fun RoundPlayScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { onShowSummary() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로", tint = GolfTokens.TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = GolfTokens.TextPrimary)
                     }
                     Row(
                         modifier = Modifier.weight(1f),
@@ -605,7 +607,7 @@ fun RoundPlayScreen(
                             color = GolfTokens.TextPrimary,
                         )
                         Text(
-                            "파 $par",
+                            stringResource(R.string.par_value, par),
                             color = GolfTokens.CardBackground,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -617,9 +619,9 @@ fun RoundPlayScreen(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         if (viewModel.isReview) {
-                            Text("이 홀", fontSize = 11.sp, color = GolfTokens.TextSecondary)
+                            Text(stringResource(R.string.this_hole), fontSize = 11.sp, color = GolfTokens.TextSecondary)
                             Text(
-                                if (holeTotal == 0) "-" else "$holeTotal · ${scoreGradeLabel(holeTotal - par)}",
+                                if (holeTotal == 0) "-" else "$holeTotal · ${stringResource(scoreGradeLabel(holeTotal - par))}",
                                 fontFamily = com.golfrecorder.ui.theme.GolfFonts.NumberFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 24.sp,
@@ -627,7 +629,7 @@ fun RoundPlayScreen(
                                 color = GolfTokens.TextPrimary,
                             )
                         } else {
-                            Text("현재 스코어", fontSize = 11.sp, color = GolfTokens.TextSecondary)
+                            Text(stringResource(R.string.current_score), fontSize = 11.sp, color = GolfTokens.TextSecondary)
                             Text(
                                 formatToPar(currentScoreToPar),
                                 fontFamily = com.golfrecorder.ui.theme.GolfFonts.NumberFontFamily,
@@ -666,6 +668,7 @@ fun RoundPlayScreen(
                         },
                         enabled = viewModel.currentHoleNumber > 1,
                         modifier = Modifier.width(110.dp).height(56.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
                         shape = RoundedCornerShape(GolfTokens.ButtonCorner),
                         border = BorderStroke(1.5.dp, GolfTokens.Border),
                         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
@@ -674,9 +677,9 @@ fun RoundPlayScreen(
                     ) {
                         Text(
                             if (viewModel.isReview && viewModel.currentHoleNumber > 1) {
-                                "${viewModel.currentHoleNumber - 1}번 홀"
+                                stringResource(R.string.hole_number, viewModel.currentHoleNumber - 1)
                             } else {
-                                "이전 홀"
+                                stringResource(R.string.previous_hole)
                             },
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -690,6 +693,7 @@ fun RoundPlayScreen(
                                 }
                             },
                             modifier = Modifier.weight(1f).height(56.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
                             shape = RoundedCornerShape(GolfTokens.ButtonCorner),
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                 containerColor = GolfTokens.TextPrimary,
@@ -697,14 +701,14 @@ fun RoundPlayScreen(
                             ),
                         ) {
                             if (viewModel.isReview) {
-                                Text("${viewModel.currentHoleNumber + 1}번 홀", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.hole_number, viewModel.currentHoleNumber + 1), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             } else {
-                                Text("다음 홀", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.next_hole), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 // 한 타도 안 친 홀은 0 - par로 "버디 이하"가 떠서 거짓 정보가 되므로 숨긴다.
                                 if (holeTotal > 0) {
                                     Spacer(Modifier.width(10.dp))
                                     Text(
-                                        "이 홀 ${holeTotal}타 · ${scoreGradeLabel(holeTotal - par)}",
+                                        stringResource(R.string.this_hole_summary, holeTotal, stringResource(scoreGradeLabel(holeTotal - par))),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = GolfTokens.CardBackground.copy(alpha = 0.8f),
@@ -722,23 +726,23 @@ fun RoundPlayScreen(
                                 containerColor = GolfTokens.TextPrimary,
                                 contentColor = GolfTokens.CardBackground,
                             ),
-                        ) { Text("완료", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+                        ) { Text(stringResource(R.string.finish), fontSize = 16.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
             }
             if (showFinishConfirm) {
                 AlertDialog(
                     onDismissRequest = { showFinishConfirm = false },
-                    title = { Text("라운드를 완료할까요?") },
-                    text = { Text("완료하면 홀 정보를 더 이상 수정할 수 없습니다.") },
+                    title = { Text(stringResource(R.string.finish_confirm_title)) },
+                    text = { Text(stringResource(R.string.finish_confirm_text)) },
                     confirmButton = {
                         TextButton(onClick = {
                             showFinishConfirm = false
                             viewModel.finishRound(onFinished)
-                        }) { Text("완료") }
+                        }) { Text(stringResource(R.string.finish)) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showFinishConfirm = false }) { Text("취소") }
+                        TextButton(onClick = { showFinishConfirm = false }) { Text(stringResource(R.string.cancel)) }
                     },
                 )
             }
@@ -759,7 +763,7 @@ fun RoundPlayScreen(
             ) {
                 when {
                     needsLocationPermission -> Column(modifier = Modifier.padding(16.dp)) {
-                        Text("타수를 기록하려면 정확한 위치 권한이 필요해요.", color = GolfTokens.CardBackground)
+                        Text(stringResource(R.string.location_needed), color = GolfTokens.CardBackground)
                         Spacer(Modifier.height(12.dp))
                         Button(
                             onClick = {
@@ -772,7 +776,7 @@ fun RoundPlayScreen(
                                 containerColor = GolfTokens.Accent,
                                 contentColor = GolfTokens.TextPrimary,
                             ),
-                        ) { Text("권한 허용하기") }
+                        ) { Text(stringResource(R.string.allow_location)) }
                     }
                     online && provider != null -> CourseMapSlot(
                         state = mapSlotState,
@@ -807,7 +811,7 @@ fun RoundPlayScreen(
                             GreenDistanceBox(distanceMeters = distance.toInt())
                         }
                         Text(
-                            "오프라인 상태입니다.",
+                            stringResource(R.string.offline),
                             color = GolfTokens.CardBackground,
                             modifier = Modifier.padding(4.dp),
                         )
@@ -832,20 +836,20 @@ fun RoundPlayScreen(
                         .padding(horizontal = 4.dp, vertical = 6.dp),
                 ) {
                     ReadOnlyStepperRow(
-                        label = "그린까지",
-                        hint = "티샷부터 그린 도착",
+                        label = stringResource(R.string.to_green),
+                        hint = stringResource(R.string.to_green_hint),
                         value = viewModel.strokesToGreen,
                         highlight = !reviewHole.isGreenInRegulation,
                     )
                     ReadOnlyStepperRow(
-                        label = "숏어프로치",
-                        hint = "어프로치 · 칩샷",
+                        label = stringResource(R.string.short_game),
+                        hint = stringResource(R.string.short_game_hint),
                         value = viewModel.strokesShortGame,
                         highlight = reviewHole.strokesShortGame > 0,
                     )
                     ReadOnlyStepperRow(
-                        label = "퍼팅",
-                        hint = "그린 위",
+                        label = stringResource(R.string.putts),
+                        hint = stringResource(R.string.putts_hint),
                         value = viewModel.strokesPutt,
                         showDivider = false,
                         highlight = reviewHole.strokesPutt >= 3,
@@ -864,14 +868,14 @@ fun RoundPlayScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        "벌타",
+                        stringResource(R.string.penalty_label),
                         modifier = Modifier.weight(1f),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = GolfTokens.TextPrimary,
                     )
                     PenaltyDisplayChip("OB ${obToGreenCount}", PenaltyColor.OB)
-                    PenaltyDisplayChip("해저드 ${hazardToGreenCount}", PenaltyColor.HAZARD)
+                    PenaltyDisplayChip(stringResource(R.string.hazard_count, hazardToGreenCount), PenaltyColor.HAZARD)
                 }
                 if (showDriverExclude) {
                     DriverExcludeRow(
@@ -887,22 +891,22 @@ fun RoundPlayScreen(
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
                     StepperRow(
-                        label = "그린까지",
-                        hint = "티샷부터 그린 도착",
+                        label = stringResource(R.string.to_green),
+                        hint = stringResource(R.string.to_green_hint),
                         value = viewModel.strokesToGreen,
                         onIncrement = { onStepperChange(ShotPhase.TO_GREEN, viewModel.strokesToGreen, viewModel.strokesToGreen + 1) },
                         onDecrement = { onStepperChange(ShotPhase.TO_GREEN, viewModel.strokesToGreen, viewModel.strokesToGreen - 1) },
                     )
                     StepperRow(
-                        label = "숏어프로치",
-                        hint = "어프로치 · 칩샷",
+                        label = stringResource(R.string.short_game),
+                        hint = stringResource(R.string.short_game_hint),
                         value = viewModel.strokesShortGame,
                         onIncrement = { onStepperChange(ShotPhase.SHORT_GAME, viewModel.strokesShortGame, viewModel.strokesShortGame + 1) },
                         onDecrement = { onStepperChange(ShotPhase.SHORT_GAME, viewModel.strokesShortGame, viewModel.strokesShortGame - 1) },
                     )
                     StepperRow(
-                        label = "퍼팅",
-                        hint = "그린 위",
+                        label = stringResource(R.string.putts),
+                        hint = stringResource(R.string.putts_hint),
                         value = viewModel.strokesPutt,
                         onIncrement = { onStepperChange(ShotPhase.PUTT, viewModel.strokesPutt, viewModel.strokesPutt + 1) },
                         onDecrement = { onStepperChange(ShotPhase.PUTT, viewModel.strokesPutt, viewModel.strokesPutt - 1) },
@@ -915,7 +919,7 @@ fun RoundPlayScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("벌타", fontSize = 13.sp, color = GolfTokens.TextSecondary, modifier = Modifier.width(40.dp))
+                    Text(stringResource(R.string.penalty_label), fontSize = 13.sp, color = GolfTokens.TextSecondary, modifier = Modifier.width(dimensionResource(R.dimen.penalty_label_width)))
                     PenaltyButton(
                         text = "OB +1",
                         color = PenaltyColor.OB,
@@ -929,7 +933,7 @@ fun RoundPlayScreen(
                         modifier = Modifier.weight(1f).height(44.dp),
                     )
                     PenaltyButton(
-                        text = "해저드 +1",
+                        text = stringResource(R.string.hazard_plus_one),
                         color = PenaltyColor.HAZARD,
                         onClick = { onAddPenalty(ShotPhase.TO_GREEN, PenaltyType.HAZARD, 1) },
                         modifier = Modifier.weight(1f).height(44.dp),
@@ -942,17 +946,17 @@ fun RoundPlayScreen(
                 // 두 칩의 글자 폭 합이 한 줄 폭을 넘을 수 있어(좁은 폰·큰 글씨) FlowRow로 두어,
                 // 모자라면 칩 안 글자가 아니라 칩 통째로 다음 줄로 내려가게 한다.
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(start = 48.dp, top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = dimensionResource(R.dimen.penalty_label_width) + 8.dp, top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     PenaltyDisplayChip(
-                        "OB ${obToGreenCount} · 탭해서 취소",
+                        stringResource(R.string.ob_undo, obToGreenCount),
                         PenaltyColor.OB,
                         modifier = Modifier.clickable { onRemovePenalty(ShotPhase.TO_GREEN, PenaltyType.OB) },
                     )
                     PenaltyDisplayChip(
-                        "해저드 ${hazardToGreenCount} · 탭해서 취소",
+                        stringResource(R.string.hazard_undo, hazardToGreenCount),
                         PenaltyColor.HAZARD,
                         modifier = Modifier.clickable { onRemovePenalty(ShotPhase.TO_GREEN, PenaltyType.HAZARD) },
                     )
@@ -987,13 +991,13 @@ private fun DriverExcludeRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                "드라이버 통계에서 제외",
+                stringResource(R.string.driver_exclude),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = GolfTokens.TextPrimary,
             )
             Text(
-                "티샷 위치를 못 찍은 홀이면 켜세요",
+                stringResource(R.string.driver_exclude_hint),
                 fontSize = 11.sp,
                 color = GolfTokens.TextSecondary,
             )

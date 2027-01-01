@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
 import com.golfrecorder.MainActivity
+import com.golfrecorder.R
 import com.golfrecorder.di.AppContainer
 import com.golfrecorder.domain.model.LocationSource
 import com.golfrecorder.domain.model.ShotPhase
@@ -403,7 +404,7 @@ class RoundRecordingService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "라운드 워치 연동",
+            getString(R.string.channel_recording),
             NotificationManager.IMPORTANCE_LOW,
         )
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -417,8 +418,8 @@ class RoundRecordingService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("라운딩 기록 중 (워치 연동)")
-            .setContentText("워치에서 타수/홀 이동을 조작할 수 있습니다")
+            .setContentTitle(getString(R.string.recording_title))
+            .setContentText(getString(R.string.recording_text))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
             .setContentIntent(openAppIntent)

@@ -7,20 +7,21 @@ class RoundDisplayTest {
 
     @Test
     fun `grade names from -3 to 3 match the design table`() {
-        assertEquals("앨버트로스", holeGradeName(-3))
-        assertEquals("이글", holeGradeName(-2))
-        assertEquals("버디", holeGradeName(-1))
-        assertEquals("파", holeGradeName(0))
-        assertEquals("보기", holeGradeName(1))
-        assertEquals("더블", holeGradeName(2))
-        assertEquals("트리플", holeGradeName(3))
+        assertEquals("앨버트로스", StringFiles.korean(holeGradeLabel(-3)!!))
+        assertEquals("이글", StringFiles.korean(holeGradeLabel(-2)!!))
+        assertEquals("버디", StringFiles.korean(holeGradeLabel(-1)!!))
+        assertEquals("파", StringFiles.korean(holeGradeLabel(0)!!))
+        assertEquals("보기", StringFiles.korean(holeGradeLabel(1)!!))
+        assertEquals("더블", StringFiles.korean(holeGradeLabel(2)!!))
+        assertEquals("트리플", StringFiles.korean(holeGradeLabel(3)!!))
     }
 
     @Test
     fun `grades outside the table fall back to a signed number`() {
-        assertEquals("+4", holeGradeName(4))
-        assertEquals("+7", holeGradeName(7))
-        assertEquals("-4", holeGradeName(-4))
+        for (scoreToPar in listOf(4, 7, -4)) assertEquals(null, holeGradeLabel(scoreToPar))
+        assertEquals("+4", formatTotal(4))
+        assertEquals("+7", formatTotal(7))
+        assertEquals("-4", formatTotal(-4))
     }
 
     @Test
@@ -32,14 +33,14 @@ class RoundDisplayTest {
 
     @Test
     fun `holeSummary grades by strokes minus par`() {
-        assertEquals(HoleSummary(4, "파"), holeSummary(4, 4))
-        assertEquals(HoleSummary(5, "보기"), holeSummary(5, 4))
-        assertEquals(HoleSummary(2, "버디"), holeSummary(2, 3))
+        assertEquals(HoleSummary(4, 0), holeSummary(4, 4))
+        assertEquals(HoleSummary(5, 1), holeSummary(5, 4))
+        assertEquals(HoleSummary(2, -1), holeSummary(2, 3))
     }
 
     @Test
     fun `holeSummary with no strokes has a dash instead of a grade`() {
-        assertEquals(HoleSummary(0, "-"), holeSummary(0, 4))
+        assertEquals(HoleSummary(0, null), holeSummary(0, 4))
     }
 
     @Test
@@ -105,12 +106,12 @@ class RoundDisplayTest {
     fun `hole strokes are the sum of to green, short game and putt`() {
         val state = RoundUiState(strokesToGreen = 2, strokesShortGame = 1, strokesPutt = 2)
         assertEquals(5, holeStrokes(state))
-        assertEquals(HoleSummary(5, "보기"), holeSummary(holeStrokes(state), par = 4))
+        assertEquals(HoleSummary(5, 1), holeSummary(holeStrokes(state), par = 4))
     }
 
     @Test
     fun `hole move caption follows the direction`() {
-        assertEquals("다음 홀로 이동", holeMoveCaption(HoleMoveDirection.NEXT))
-        assertEquals("이전 홀로 이동", holeMoveCaption(HoleMoveDirection.PREVIOUS))
+        assertEquals("다음 홀로 이동", StringFiles.korean(holeMoveCaption(HoleMoveDirection.NEXT)))
+        assertEquals("이전 홀로 이동", StringFiles.korean(holeMoveCaption(HoleMoveDirection.PREVIOUS)))
     }
 }
