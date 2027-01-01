@@ -92,6 +92,10 @@ android {
         create("mine") {
             dimension = "dist"
             isDefault = true
+            // 매달 1일 k-drive 백업(월간 리포트용) 접속 정보. 비어 있으면 백업을 하지 않는다.
+            buildConfigField("String", "KDRIVE_BACKUP_URL", "\"${localProperties.getProperty("kdrive.backup.url", "").trim()}\"")
+            buildConfigField("String", "KDRIVE_BACKUP_USER", "\"${localProperties.getProperty("kdrive.backup.user", "").trim()}\"")
+            buildConfigField("String", "KDRIVE_BACKUP_PASSWORD", "\"${localProperties.getProperty("kdrive.backup.password", "").trim()}\"")
         }
         create("store") {
             dimension = "dist"
@@ -130,6 +134,29 @@ android {
     }
 }
 
+// 평문 http를 k-drive 한 곳에만 허용하는 네트워크 설정. 공개 저장소라 서버 주소를 적지 않고 local.properties에서 만든다.
+abstract class KDriveNetworkConfigTask : DefaultTask() {
+    @get:Input abstract val host: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val domain = if (host.get().isEmpty()) "" else
+            "<domain-config cleartextTrafficPermitted=\"true\"><domain>${host.get()}</domain></domain-config>"
+        outputDir.file("xml/kdrive_network_security.xml").get().asFile.apply { parentFile.mkdirs() }
+            .writeText("<network-security-config>$domain</network-security-config>")
+    }
+}
+
+androidComponents {
+    onVariants(selector().withFlavor("dist" to "mine")) { variant ->
+        val task = tasks.register<KDriveNetworkConfigTask>("${variant.name}KDriveNetworkConfig") {
+            host.set(localProperties.getProperty("kdrive.backup.url", "").trim().substringAfter("://").substringBefore(":").substringBefore("/"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(task, KDriveNetworkConfigTask::outputDir)
+    }
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
@@ -161,6 +188,8 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization.converter)
     implementation(libs.okhttp.core)
     implementation(libs.coil.compose)
+    // 월간 k-drive 백업(mine 빌드 전용)
+    "mineImplementation"(libs.androidx.work.runtime.ktx)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
 }

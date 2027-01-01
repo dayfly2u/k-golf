@@ -18,3 +18,8 @@ store.upload.keystore.file=C:/path/to/kgolf-upload.jks
 store.upload.keystore.password=your-keystore-password
 store.upload.key.alias=your-key-alias
 store.upload.key.password=your-key-password
+
+# 월간 k-drive 백업 — 비워 두면 백업하지 않는다
+kdrive.backup.url=http://your-tailscale-ip:8080
+kdrive.backup.user=your-upload-only-user
+kdrive.backup.password=your-password
